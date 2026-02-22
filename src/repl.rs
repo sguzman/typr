@@ -1,0 +1,367 @@
+use std::io::{self, Write};
+
+use tracing::{debug, info};
+
+use crate::ast::{EqMode, Query};
+use crate::env::{Env, FuncSpec, seed_builtins};
+use crate::facts::{EvalResult, effective_props, eval_expr, infer_props_from_body};
+use crate::parser::{
+    parse_expr, parse_expr_str, parse_op_str, parse_query_str, parse_sexp, parse_two_sexps,
+    parse_ty,
+};
+use crate::query::{answer_query, equivalent, normalize_expr};
+use crate::typecheck::type_of_expr;
+
+fn print_help() {
+    println!("Commands:");
+    println!("  :help");
+    println!("  :quit | :q");
+    println!("  :trace on|off");
+    println!("  :show");
+    println!("  :fn <name> <InTy> <OutTy>            -- signature-only function declaration");
+    println!("  :body <name> <op-sexp>               -- attach reified function body");
+    println!(
+        "  :prop <name> <prop>                  -- prop: produces_even|produces_odd|monotone|injective"
+    );
+    println!("  :type <expr-sexp>");
+    println!("  :query <query-sexp>");
+    println!(
+        "  :eq <mode> <expr1> <expr2>           -- mode: syntactic|semantic|permutation|set|canonical"
+    );
+    println!("  :normalize <expr-sexp>");
+    println!("  :eval <expr-sexp>");
+    println!();
+    println!("Expression forms:");
+    println!("  (range a b)");
+    println!("  (map f expr)");
+    println!("  (sort expr)");
+    println!("  (unique expr)");
+    println!("  (canon expr)");
+    println!();
+    println!("Operator forms for :body:");
+    println!("  (id)");
+    println!("  (add k)");
+    println!("  (mul k)");
+    println!("  (pow p)");
+    println!("  (comp op1 op2)");
+    println!("  (seq op1 op2 op3 ...)");
+    println!();
+    println!("Query forms:");
+    println!("  (any odd expr)");
+    println!("  (all even expr)");
+    println!("  (is sorted expr)");
+    println!("  (is unique expr)");
+    println!("  (is canonical expr)");
+}
+
+fn show_env(env: &Env) {
+    println!("trace = {}", env.trace);
+    println!("Functions:");
+    if env.funcs.is_empty() {
+        println!("  (none)");
+        return;
+    }
+
+    let mut names: Vec<_> = env.funcs.keys().collect();
+    names.sort();
+
+    for name in names {
+        let spec = &env.funcs[name];
+        let inferred = spec
+            .body
+            .as_ref()
+            .map(infer_props_from_body)
+            .unwrap_or_default();
+        let effective = effective_props(spec);
+
+        let explicit_props = if spec.props.is_empty() {
+            "[]".to_string()
+        } else {
+            let props = spec
+                .props
+                .iter()
+                .map(ToString::to_string)
+                .collect::<Vec<_>>()
+                .join(", ");
+            format!("[{props}]")
+        };
+
+        let inferred_props = if inferred.is_empty() {
+            "[]".to_string()
+        } else {
+            let props = inferred
+                .iter()
+                .map(ToString::to_string)
+                .collect::<Vec<_>>()
+                .join(", ");
+            format!("[{props}]")
+        };
+
+        let effective_props = if effective.is_empty() {
+            "[]".to_string()
+        } else {
+            let props = effective
+                .iter()
+                .map(ToString::to_string)
+                .collect::<Vec<_>>()
+                .join(", ");
+            format!("[{props}]")
+        };
+
+        let body = spec
+            .body
+            .as_ref()
+            .map(ToString::to_string)
+            .unwrap_or_else(|| "<none>".to_string());
+
+        println!(
+            "  {name} : {} -> {}  explicit={} inferred={} effective={} body={}",
+            spec.input, spec.output, explicit_props, inferred_props, effective_props, body
+        );
+    }
+}
+
+fn parse_fn_signature(rest: &str) -> Result<(String, crate::ast::Ty, crate::ast::Ty), String> {
+    let parts: Vec<&str> = rest.split_whitespace().collect();
+    if parts.len() != 3 {
+        return Err("usage: :fn <name> <InTy> <OutTy>".to_string());
+    }
+
+    let name = parts[0].to_string();
+    let input = parse_ty(parts[1])?;
+    let output = parse_ty(parts[2])?;
+    Ok((name, input, output))
+}
+
+fn parse_eq_args(rest: &str) -> Result<(EqMode, crate::ast::Expr, crate::ast::Expr), String> {
+    let mut split = rest.trim().splitn(2, char::is_whitespace);
+    let mode_atom = split
+        .next()
+        .ok_or_else(|| "usage: :eq <mode> <expr1> <expr2>".to_string())?;
+    let exprs = split
+        .next()
+        .ok_or_else(|| "usage: :eq <mode> <expr1> <expr2>".to_string())?;
+
+    let mode = EqMode::from_atom(mode_atom).ok_or_else(|| {
+        format!(
+            "unknown equivalence mode '{mode_atom}' (expected syntactic|semantic|permutation|set|canonical)"
+        )
+    })?;
+
+    let (lhs_sexp, rhs_sexp) = parse_two_sexps(exprs.trim())?;
+    let lhs = parse_expr(&lhs_sexp)?;
+    let rhs = parse_expr(&rhs_sexp)?;
+
+    Ok((mode, lhs, rhs))
+}
+
+fn print_query_answer(query: &Query, answer: Option<bool>) {
+    match answer {
+        Some(value) => println!("{} => {}", query, value),
+        None => println!("{} => unknown", query),
+    }
+}
+
+pub fn handle_command(env: &mut Env, line: &str) -> Result<bool, String> {
+    let trimmed = line.trim();
+
+    if trimmed.is_empty() {
+        return Ok(true);
+    }
+
+    if env.trace {
+        info!(command = trimmed, "handling command");
+    }
+
+    if trimmed == ":help" {
+        print_help();
+        return Ok(true);
+    }
+
+    if trimmed == ":quit" || trimmed == ":q" {
+        return Ok(false);
+    }
+
+    if trimmed == ":show" {
+        show_env(env);
+        return Ok(true);
+    }
+
+    if let Some(rest) = trimmed.strip_prefix(":trace ") {
+        match rest.trim() {
+            "on" => env.trace = true,
+            "off" => env.trace = false,
+            other => {
+                return Err(format!(
+                    "expected ':trace on' or ':trace off', got '{other}'"
+                ));
+            }
+        }
+        println!("trace = {}", env.trace);
+        return Ok(true);
+    }
+
+    if let Some(rest) = trimmed.strip_prefix(":fn ") {
+        let (name, input, output) = parse_fn_signature(rest)?;
+        env.funcs.insert(name.clone(), FuncSpec::new(input, output));
+        println!("declared function interface '{name}'");
+        return Ok(true);
+    }
+
+    if let Some(rest) = trimmed.strip_prefix(":body ") {
+        let mut split = rest.trim().splitn(2, char::is_whitespace);
+        let name = split
+            .next()
+            .ok_or_else(|| "usage: :body <name> <op-sexp>".to_string())?;
+        let body_src = split
+            .next()
+            .ok_or_else(|| "usage: :body <name> <op-sexp>".to_string())?;
+
+        let body = parse_op_str(body_src)?;
+        let inferred = infer_props_from_body(&body);
+
+        let spec = env
+            .funcs
+            .get_mut(name)
+            .ok_or_else(|| format!("unknown function '{name}'"))?;
+
+        spec.body = Some(body.clone());
+
+        if env.trace {
+            info!(function = name, body = %body, ?inferred, "attached function body");
+        }
+
+        println!("attached body for '{name}': {body}");
+        if inferred.is_empty() {
+            println!("inferred properties: []");
+        } else {
+            let rendered = inferred
+                .iter()
+                .map(ToString::to_string)
+                .collect::<Vec<_>>()
+                .join(", ");
+            println!("inferred properties: [{rendered}]");
+        }
+        return Ok(true);
+    }
+
+    if let Some(rest) = trimmed.strip_prefix(":prop ") {
+        let parts: Vec<&str> = rest.split_whitespace().collect();
+        if parts.len() != 2 {
+            return Err(
+                "usage: :prop <name> produces_even|produces_odd|monotone|injective".to_string(),
+            );
+        }
+        let name = parts[0];
+        let prop = crate::ast::FuncProp::from_atom(parts[1]).ok_or_else(|| {
+            format!(
+                "unknown property '{}' (expected produces_even|produces_odd|monotone|injective)",
+                parts[1]
+            )
+        })?;
+
+        let spec = env
+            .funcs
+            .get_mut(name)
+            .ok_or_else(|| format!("unknown function '{name}'"))?;
+
+        spec.props.insert(prop.clone());
+        println!("annotated '{name}' with {prop}");
+        return Ok(true);
+    }
+
+    if let Some(rest) = trimmed.strip_prefix(":type ") {
+        let expr = parse_expr_str(rest)?;
+        let ty = type_of_expr(env, &expr)?;
+        println!("{} : {}", expr, ty);
+        return Ok(true);
+    }
+
+    if let Some(rest) = trimmed.strip_prefix(":query ") {
+        let query = parse_query_str(rest)?;
+        let answer = answer_query(env, &query)?;
+        print_query_answer(&query, answer);
+        return Ok(true);
+    }
+
+    if let Some(rest) = trimmed.strip_prefix(":eq ") {
+        let (mode, lhs, rhs) = parse_eq_args(rest)?;
+        let answer = equivalent(env, mode, &lhs, &rhs)?;
+        match answer {
+            Some(value) => println!("eq[{mode}] {} {} => {}", lhs, rhs, value),
+            None => println!("eq[{mode}] {} {} => unknown", lhs, rhs),
+        }
+        return Ok(true);
+    }
+
+    if let Some(rest) = trimmed.strip_prefix(":normalize ") {
+        let expr = parse_expr_str(rest)?;
+        let normalized = normalize_expr(&expr);
+        println!("{}", normalized);
+        return Ok(true);
+    }
+
+    if let Some(rest) = trimmed.strip_prefix(":eval ") {
+        let expr = parse_expr_str(rest)?;
+        match eval_expr(env, &expr)? {
+            EvalResult::Value(values) => println!("{:?}", values),
+            EvalResult::Unknown => println!("unknown"),
+        }
+        return Ok(true);
+    }
+
+    if trimmed.starts_with('(') {
+        // Convenience mode: treat raw S-expression as query first, then expression type check.
+        if let Ok(query) = parse_query_str(trimmed) {
+            let answer = answer_query(env, &query)?;
+            print_query_answer(&query, answer);
+            return Ok(true);
+        }
+
+        let sexp = parse_sexp(trimmed)?;
+        let expr = parse_expr(&sexp)?;
+        let ty = type_of_expr(env, &expr)?;
+        println!("{} : {}", expr, ty);
+        return Ok(true);
+    }
+
+    Err("unknown command (try :help)".to_string())
+}
+
+pub fn run_repl() -> Result<(), String> {
+    let mut env = Env::default();
+    seed_builtins(&mut env);
+
+    println!("Typr REPL (signature-first type theory calculator)");
+    println!("Try :help");
+    println!();
+
+    let stdin = io::stdin();
+    loop {
+        print!("tt> ");
+        io::stdout()
+            .flush()
+            .map_err(|err| format!("failed to flush stdout: {err}"))?;
+
+        let mut line = String::new();
+        let read = stdin
+            .read_line(&mut line)
+            .map_err(|err| format!("failed to read line: {err}"))?;
+
+        if read == 0 {
+            println!();
+            break;
+        }
+
+        match handle_command(&mut env, &line) {
+            Ok(true) => {}
+            Ok(false) => break,
+            Err(err) => {
+                debug!(error = %err, "command failed");
+                eprintln!("error: {err}");
+            }
+        }
+    }
+
+    Ok(())
+}

@@ -1,0 +1,248 @@
+use std::collections::{BTreeMap, HashSet};
+
+use tracing::{debug, trace};
+
+use crate::ast::{CollectionPred, EqMode, Expr, Pred, Query};
+use crate::env::Env;
+use crate::facts::{EvalResult, Tri, eval_expr, facts_of_expr};
+use crate::typecheck::type_of_expr;
+
+fn tri_to_option(value: Tri) -> Option<bool> {
+    match value {
+        Tri::True => Some(true),
+        Tri::False => Some(false),
+        Tri::Unknown => None,
+    }
+}
+
+fn any_from_facts(pred: &Pred, nonempty: Tri, all_even: Tri, all_odd: Tri) -> Option<bool> {
+    let (all_pred, all_neg) = match pred {
+        Pred::Even => (all_even, all_odd),
+        Pred::Odd => (all_odd, all_even),
+    };
+
+    match nonempty {
+        Tri::False => Some(false),
+        Tri::True => {
+            if all_pred == Tri::True {
+                Some(true)
+            } else if all_neg == Tri::True {
+                Some(false)
+            } else {
+                None
+            }
+        }
+        Tri::Unknown => {
+            if all_neg == Tri::True {
+                Some(false)
+            } else {
+                None
+            }
+        }
+    }
+}
+
+fn all_from_facts(pred: &Pred, all_even: Tri, all_odd: Tri) -> Option<bool> {
+    match pred {
+        Pred::Even => tri_to_option(all_even),
+        Pred::Odd => tri_to_option(all_odd),
+    }
+}
+
+fn is_sorted(values: &[i64]) -> bool {
+    values.windows(2).all(|pair| pair[0] <= pair[1])
+}
+
+fn is_unique(values: &[i64]) -> bool {
+    let mut seen = HashSet::with_capacity(values.len());
+    values.iter().all(|value| seen.insert(*value))
+}
+
+fn canonicalize(values: &[i64]) -> Vec<i64> {
+    let mut out = values.to_vec();
+    out.sort_unstable();
+    out.dedup();
+    out
+}
+
+fn eval_query_on_values(query: &Query, values: &[i64]) -> bool {
+    match query {
+        Query::Any(pred, _) => match pred {
+            Pred::Even => values.iter().any(|value| value.rem_euclid(2) == 0),
+            Pred::Odd => values.iter().any(|value| value.rem_euclid(2) != 0),
+        },
+        Query::All(pred, _) => match pred {
+            Pred::Even => values.iter().all(|value| value.rem_euclid(2) == 0),
+            Pred::Odd => values.iter().all(|value| value.rem_euclid(2) != 0),
+        },
+        Query::Is(pred, _) => match pred {
+            CollectionPred::Sorted => is_sorted(values),
+            CollectionPred::Unique => is_unique(values),
+            CollectionPred::Canonical => is_sorted(values) && is_unique(values),
+        },
+    }
+}
+
+pub fn answer_query(env: &Env, query: &Query) -> Result<Option<bool>, String> {
+    trace!(?query, "answer_query start");
+
+    let expr = match query {
+        Query::Any(_, expr) | Query::All(_, expr) | Query::Is(_, expr) => expr,
+    };
+
+    let _ = type_of_expr(env, expr)?;
+    let facts = facts_of_expr(env, expr)?;
+
+    let structural = match query {
+        Query::Any(pred, _) => any_from_facts(pred, facts.nonempty, facts.all_even, facts.all_odd),
+        Query::All(pred, _) => all_from_facts(pred, facts.all_even, facts.all_odd),
+        Query::Is(pred, _) => match pred {
+            CollectionPred::Sorted => tri_to_option(facts.sorted),
+            CollectionPred::Unique => tri_to_option(facts.unique),
+            CollectionPred::Canonical => tri_to_option(facts.canonical()),
+        },
+    };
+
+    if structural.is_some() {
+        debug!(
+            ?query,
+            ?structural,
+            "answer_query resolved from structural facts"
+        );
+        return Ok(structural);
+    }
+
+    let fallback = match eval_expr(env, expr)? {
+        EvalResult::Value(values) => Some(eval_query_on_values(query, &values)),
+        EvalResult::Unknown => None,
+    };
+
+    debug!(?query, ?fallback, "answer_query fallback result");
+    Ok(fallback)
+}
+
+fn bag(values: &[i64]) -> BTreeMap<i64, usize> {
+    let mut out = BTreeMap::new();
+    for value in values {
+        *out.entry(*value).or_insert(0) += 1;
+    }
+    out
+}
+
+fn eval_equivalence_on_values(mode: EqMode, lhs: &[i64], rhs: &[i64]) -> bool {
+    match mode {
+        EqMode::Syntactic | EqMode::Semantic => lhs == rhs,
+        EqMode::Permutation => bag(lhs) == bag(rhs),
+        EqMode::Set | EqMode::Canonical => canonicalize(lhs) == canonicalize(rhs),
+    }
+}
+
+fn normalize_sort(inner: Expr) -> Expr {
+    match inner {
+        Expr::Sort(inner2) => Expr::Sort(inner2),
+        Expr::Unique(inner2) => Expr::Canon(inner2),
+        Expr::Canon(inner2) => Expr::Canon(inner2),
+        other => Expr::Sort(Box::new(other)),
+    }
+}
+
+fn normalize_unique(inner: Expr) -> Expr {
+    match inner {
+        Expr::Unique(inner2) => Expr::Unique(inner2),
+        Expr::Sort(inner2) => Expr::Canon(inner2),
+        Expr::Canon(inner2) => Expr::Canon(inner2),
+        other => Expr::Unique(Box::new(other)),
+    }
+}
+
+fn normalize_canon(inner: Expr) -> Expr {
+    match inner {
+        Expr::Canon(inner2) => Expr::Canon(inner2),
+        Expr::Sort(inner2) => Expr::Canon(inner2),
+        Expr::Unique(inner2) => Expr::Canon(inner2),
+        other => Expr::Canon(Box::new(other)),
+    }
+}
+
+pub fn normalize_expr(expr: &Expr) -> Expr {
+    match expr {
+        Expr::Range(a, b) => Expr::Range(*a, *b),
+        Expr::Map(function, inner) => {
+            Expr::Map(function.clone(), Box::new(normalize_expr(inner.as_ref())))
+        }
+        Expr::Sort(inner) => normalize_sort(normalize_expr(inner.as_ref())),
+        Expr::Unique(inner) => normalize_unique(normalize_expr(inner.as_ref())),
+        Expr::Canon(inner) => normalize_canon(normalize_expr(inner.as_ref())),
+    }
+}
+
+pub fn equivalent(env: &Env, mode: EqMode, lhs: &Expr, rhs: &Expr) -> Result<Option<bool>, String> {
+    trace!(?mode, ?lhs, ?rhs, "equivalent start");
+
+    let lhs_ty = type_of_expr(env, lhs)?;
+    let rhs_ty = type_of_expr(env, rhs)?;
+    if lhs_ty != rhs_ty {
+        debug!(lhs_ty = %lhs_ty, rhs_ty = %rhs_ty, "equivalence failed on type mismatch");
+        return Ok(Some(false));
+    }
+
+    if mode == EqMode::Syntactic {
+        return Ok(Some(lhs == rhs));
+    }
+
+    if mode == EqMode::Canonical {
+        let lhs_norm = normalize_expr(lhs);
+        let rhs_norm = normalize_expr(rhs);
+        if lhs_norm == rhs_norm {
+            return Ok(Some(true));
+        }
+    }
+
+    let lhs_values = eval_expr(env, lhs)?;
+    let rhs_values = eval_expr(env, rhs)?;
+
+    let answer = match (lhs_values, rhs_values) {
+        (EvalResult::Value(lhs), EvalResult::Value(rhs)) => {
+            Some(eval_equivalence_on_values(mode, &lhs, &rhs))
+        }
+        _ => None,
+    };
+
+    debug!(?mode, ?answer, "equivalent result");
+    Ok(answer)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::env::{Env, seed_builtins};
+    use crate::parser::{parse_expr_str, parse_query_str};
+
+    #[test]
+    fn canonical_normalizer_merges_sort_unique_orderings() {
+        let a = parse_expr_str("(unique (sort (range 1 5)))").expect("valid expr");
+        let b = parse_expr_str("(sort (unique (range 1 5)))").expect("valid expr");
+        assert_eq!(normalize_expr(&a), normalize_expr(&b));
+    }
+
+    #[test]
+    fn any_odd_over_double_range_is_false() {
+        let mut env = Env::default();
+        seed_builtins(&mut env);
+        let query = parse_query_str("(any odd (map double (range 1 10)))").expect("valid query");
+        let ans = answer_query(&env, &query).expect("query should succeed");
+        assert_eq!(ans, Some(false));
+    }
+
+    #[test]
+    fn canonical_equivalence_handles_sort_unique_commutation() {
+        let mut env = Env::default();
+        seed_builtins(&mut env);
+
+        let lhs = parse_expr_str("(unique (sort (range 1 10)))").expect("valid lhs");
+        let rhs = parse_expr_str("(sort (unique (range 1 10)))").expect("valid rhs");
+
+        let ans = equivalent(&env, EqMode::Canonical, &lhs, &rhs).expect("eq should succeed");
+        assert_eq!(ans, Some(true));
+    }
+}

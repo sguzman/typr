@@ -1,0 +1,61 @@
+use std::collections::{BTreeSet, HashMap};
+
+use tracing::info;
+
+use crate::ast::{FuncProp, Name, Op, Ty};
+
+#[derive(Clone, Debug)]
+pub struct FuncSpec {
+    pub input: Ty,
+    pub output: Ty,
+    pub props: BTreeSet<FuncProp>,
+    pub body: Option<Op>,
+}
+
+impl FuncSpec {
+    pub fn new(input: Ty, output: Ty) -> Self {
+        Self {
+            input,
+            output,
+            props: BTreeSet::new(),
+            body: None,
+        }
+    }
+}
+
+#[derive(Default)]
+pub struct Env {
+    pub funcs: HashMap<Name, FuncSpec>,
+    pub trace: bool,
+}
+
+pub fn seed_builtins(env: &mut Env) {
+    info!("seeding builtins");
+
+    let nat = Ty::Nat;
+
+    let mut double = FuncSpec::new(nat.clone(), nat.clone());
+    double.props.insert(FuncProp::ProducesEven);
+    double.props.insert(FuncProp::Monotone);
+    double.props.insert(FuncProp::Injective);
+    double.body = Some(Op::Mul(2));
+    env.funcs.insert("double".to_string(), double);
+
+    let mut add1 = FuncSpec::new(nat.clone(), nat.clone());
+    add1.props.insert(FuncProp::Monotone);
+    add1.props.insert(FuncProp::Injective);
+    add1.body = Some(Op::Add(1));
+    env.funcs.insert("add1".to_string(), add1);
+
+    let mut square = FuncSpec::new(nat.clone(), nat.clone());
+    square.props.insert(FuncProp::Monotone);
+    square.props.insert(FuncProp::Injective);
+    square.body = Some(Op::Pow(2));
+    env.funcs.insert("square".to_string(), square);
+
+    let mut id = FuncSpec::new(nat.clone(), nat);
+    id.props.insert(FuncProp::Monotone);
+    id.props.insert(FuncProp::Injective);
+    id.body = Some(Op::Id);
+    env.funcs.insert("id".to_string(), id);
+}
