@@ -165,8 +165,15 @@ fn print_query_answer(query: &Query, answer: Option<bool>) {
     }
 }
 
+fn strip_hash_comment(line: &str) -> &str {
+    match line.find('#') {
+        Some(idx) => &line[..idx],
+        None => line,
+    }
+}
+
 pub fn handle_command(env: &mut Env, line: &str) -> Result<bool, String> {
-    let trimmed = line.trim();
+    let trimmed = strip_hash_comment(line).trim();
 
     if trimmed.is_empty() {
         return Ok(true);
@@ -399,4 +406,16 @@ fn repl_history_path() -> PathBuf {
         return PathBuf::from(home).join(".typr_history");
     }
     PathBuf::from(".typr_history")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn strips_hash_comments() {
+        assert_eq!(strip_hash_comment(":help # docs"), ":help ");
+        assert_eq!(strip_hash_comment("# full line"), "");
+        assert_eq!(strip_hash_comment(":q"), ":q");
+    }
 }
