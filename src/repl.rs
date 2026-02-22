@@ -1,5 +1,8 @@
-use std::io::{self, Write};
+use std::io;
+use std::path::PathBuf;
 
+use rustyline::DefaultEditor;
+use rustyline::error::ReadlineError;
 use tracing::{debug, info};
 
 use crate::ast::{EqMode, Query};
@@ -336,32 +339,64 @@ pub fn run_repl() -> Result<(), String> {
     println!("Try :help");
     println!();
 
-    let stdin = io::stdin();
-    loop {
-        print!("tt> ");
-        io::stdout()
-            .flush()
-            .map_err(|err| format!("failed to flush stdout: {err}"))?;
+    let mut editor =
+        DefaultEditor::new().map_err(|err| format!("failed to init line editor: {err}"))?;
+    let history_path = repl_history_path();
 
-        let mut line = String::new();
-        let read = stdin
-            .read_line(&mut line)
-            .map_err(|err| format!("failed to read line: {err}"))?;
-
-        if read == 0 {
-            println!();
-            break;
+    if let Err(err) = editor.load_history(&history_path) {
+        if let ReadlineError::Io(io_err) = &err {
+            if io_err.kind() != io::ErrorKind::NotFound {
+                debug!(path = %history_path.display(), error = %err, "failed to load history");
+            }
+        } else {
+            debug!(path = %history_path.display(), error = %err, "failed to load history");
         }
+    } else {
+        debug!(path = %history_path.display(), "loaded repl history");
+    }
 
-        match handle_command(&mut env, &line) {
-            Ok(true) => {}
-            Ok(false) => break,
+    loop {
+        match editor.readline("tt> ") {
+            Ok(line) => {
+                if !line.trim().is_empty() {
+                    if let Err(err) = editor.add_history_entry(line.as_str()) {
+                        debug!(error = %err, "failed to add history entry");
+                    }
+                }
+
+                match handle_command(&mut env, &line) {
+                    Ok(true) => {}
+                    Ok(false) => break,
+                    Err(err) => {
+                        debug!(error = %err, "command failed");
+                        eprintln!("error: {err}");
+                    }
+                }
+            }
+            Err(ReadlineError::Interrupted) => {
+                println!("^C");
+                continue;
+            }
+            Err(ReadlineError::Eof) => {
+                println!();
+                break;
+            }
             Err(err) => {
-                debug!(error = %err, "command failed");
-                eprintln!("error: {err}");
+                return Err(format!("failed to read line: {err}"));
             }
         }
     }
 
+    if let Err(err) = editor.save_history(&history_path) {
+        debug!(path = %history_path.display(), error = %err, "failed to save history");
+    }
+
     Ok(())
+}
+
+fn repl_history_path() -> PathBuf {
+    if let Some(home) = std::env::var_os("HOME") {
+        return PathBuf::from(home).join(".typr_history");
+    }
+    PathBuf::from(".typr_history")
 }

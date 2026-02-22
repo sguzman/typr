@@ -29,6 +29,7 @@ It implements the core ideas from `tmp/type.md`:
   - `(is canonical expr)`
 - Fallback evaluator for concrete answers when structural inference is insufficient.
 - Tracing-based logging throughout parse/typecheck/facts/query/repl flows.
+- Built-in rlwrap-style line editing and history via `rustyline` (saved at `~/.typr_history`).
 
 ## REPL Commands
 
@@ -109,4 +110,3 @@ The test suite includes:
 - inferred property propagation from operator bodies
 - semantic/canonical equivalence checks
 - normalization law checks (`sort`/`unique` interaction)
-
