@@ -2,111 +2,50 @@
 
 `typr` is an experimental Rust REPL for a signature-first type theory calculator.
 
-It implements the core ideas from `tmp/type.md`:
-- Functions as interface objects (`In(f)`, `Out(f)`) that compose before implementation.
-- Reified arithmetic operator bodies (`add`, `mul`, `pow`, `comp`, `seq`).
-- Container lifting via `map` over list expressions.
-- Refinement constructors for list structure: `sort`, `unique`, `canon`.
-- Structural query inference and ad hoc boolean answers (`any`, `all`, `is`).
-- Multiple equivalence modes (`syntactic`, `semantic`, `permutation`, `set`, `canonical`).
+## Intent
 
-## Features
+Explore a programmable environment where functions, operators, refinements, and queries can be reasoned about structurally before they are fully implemented as ordinary programs.
 
-- Signature-first function declarations (`:fn`) with optional bodies (`:body`).
-- Property annotations and inference:
-  - `ProducesEven`, `ProducesOdd`, `Monotone`, `Injective`
-- Typed expression forms:
-  - `(range a b)`
-  - `(map f expr)`
-  - `(sort expr)`
-  - `(unique expr)`
-  - `(canon expr)`
-- Query forms:
-  - `(any odd expr)`
-  - `(all even expr)`
-  - `(is sorted expr)`
-  - `(is unique expr)`
-  - `(is canonical expr)`
-- Fallback evaluator for concrete answers when structural inference is insufficient.
-- Tracing-based logging throughout parse/typecheck/facts/query/repl flows.
-- Built-in rlwrap-style line editing and history via `rustyline` (saved at `~/.typr_history`).
+## Ambition
 
-## REPL Commands
+The current README and module structure point toward a research playground for typed expression reasoning rather than a conventional language interpreter with broad production goals.
 
-- `:help`
-- `:quit` / `:q`
-- `:trace on|off`
-- `:show`
-- `:fn <name> <InTy> <OutTy>`
-- `:body <name> <op-sexp>`
-- `:prop <name> produces_even|produces_odd|monotone|injective`
-- `:type <expr-sexp>`
-- `:query <query-sexp>`
-- `:eq <mode> <expr1> <expr2>`
-- `:normalize <expr-sexp>`
-- `:eval <expr-sexp>`
+## Current Status
 
-## Operator Language (`:body`)
+The AST, parser, env, typecheck, query, fact, and REPL modules are already present. This looks like a substantive experiment, not just a parser stub.
 
-- `(id)`
-- `(add k)`
-- `(mul k)`
-- `(pow p)`
-- `(comp op1 op2)`
-- `(seq op1 op2 op3 ...)`
+## Core Capabilities Or Focus Areas
 
-`comp`/`seq` are pipeline-ordered: the left operator runs first.
+- Interactive REPL for the experimental language.
+- AST, parser, and environment modeling.
+- Typechecking and query/reasoning support.
+- Fact and inference-related modules.
+- Architecture focused on signature-first composition.
 
-## Quick Start
+## Project Layout
+
+- `src/`: Rust source for the main crate or application entrypoint.
+- `Cargo.toml`: crate or workspace manifest and the first place to check for package structure.
+
+## Setup And Requirements
+
+- Rust toolchain.
+- Comfort with an experimental language model rather than a stabilized DSL.
+
+## Build / Run / Test Commands
 
 ```bash
+cargo build
+cargo test
 cargo run
 ```
 
-Example session:
+## Notes, Limitations, Or Known Gaps
 
-```text
-tt> :show
-tt> :type (map double (range 1 10))
-tt> :query (any odd (map double (range 1 10)))
-tt> :fn mystery Nat Nat
-tt> :query (any odd (map mystery (range 1 10)))
-tt> :body mystery (mul 2)
-tt> :query (all even (map mystery (range 1 10)))
-tt> :eq canonical (unique (sort (range 1 10))) (sort (unique (range 1 10)))
-```
+- This repo is exploratory by design; language semantics may still shift as the research direction evolves.
+- The REPL is the primary product surface right now.
 
-## Logging
+## Next Steps Or Roadmap Hints
 
-The project uses `tracing` + `tracing-subscriber`.
-
-Run with verbose logs:
-
-```bash
-RUST_LOG=typr=trace cargo run
-```
-
-## Architecture
-
-- `src/ast.rs`: syntax/types/operators/queries/equivalence modes
-- `src/env.rs`: function environment and builtins
-- `src/parser.rs`: S-expression tokenizer/parser + AST parsing
-- `src/typecheck.rs`: typing rules
-- `src/facts.rs`: property inference, structural facts, fallback evaluator
-- `src/query.rs`: query solver, equivalence engine, normalization
-- `src/repl.rs`: command loop
-- `src/main.rs`: tracing setup + REPL startup
-
-## Testing and Build Verification
-
-```bash
-cargo test
-cargo build
-```
-
-The test suite includes:
-- typing behavior for signature-only functions
-- unknown-query behavior for undefined bodies
-- inferred property propagation from operator bodies
-- semantic/canonical equivalence checks
-- normalization law checks (`sort`/`unique` interaction)
+- Document the evolving semantic model as examples become more representative.
+- Add focused regression tests around parser/typechecker/query interactions.
