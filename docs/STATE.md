@@ -39,10 +39,8 @@ All phases passed [CI run 46924189639](https://github.com/sguzman/typr/actions/r
 
 ## M5 checkpoint
 
-Phases 1–2 verified by CI [46926665742](https://github.com/sguzman/typr/actions/runs/46926665742) on 4fa70ecc7a3226e14e3d5dc62a58ef65ffedf3fb; formatting-only failure superseded.
+Phases 1–3 verified by [CI run 46928488184](https://github.com/sguzman/typr/actions/runs/46928488184) on 89dcfca4adb7e56f2b061cfa797ea418ba1ba546. Earlier formatting-only failures superseded.
 
-Phase 3 audits existing generic reasoning paths and adds higher-order integration regressions: template instantiation, function-valued intermediate carriers, sum outputs, opaque composition, live injectivity provenance/reset, numeric refinement after higher-order steps, finite carrier rejection and evaluation boundaries. No new runtime constructs are needed for these supported laws. Documented worked pipeline and limits. CI pending.
+Phase 4 adds independent finite carrier enumeration for 52 type cases and 2,704 ordered injection decisions, round trips, exact/lower-bound checks and overflow/infinite carrier regressions. Final audit documents all-carriers-inhabited invariant, conservative cardinality rejection and explicit template semantics. No runtime changes. Final CI pending.
 
-Next: inspect CI, repair if needed, then independent finite-cardinality differential checks and final end-to-end audit. Human action: none.
-
-Phase 3 CI run 46927254538 passed Cargo tests/build and Nix check/build; rustfmt alone failed at three sites in higher_order.rs. Applied the exact reported corrections; Clippy skipped and full CI verification pending on repair commit. No functional changes.
+Next: inspect CI, repair if needed, close M5 only after passing, then M6 scriptable interactive experience and human QA. Human action: none.
