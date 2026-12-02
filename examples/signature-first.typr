@@ -1,0 +1,8 @@
+# Start with a signature, add knowledge, then supply a body.
+:fn f Nat Nat
+:type (map f (range 1 10))
+:query (any odd (map f (range 1 10)))
+:prop f produces_even
+:query (any odd (map f (range 1 10)))
+:body f (mul 2)
+:eval (map f (range 1 3))

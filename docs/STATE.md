@@ -43,8 +43,8 @@ All phases passed [CI run 46929609758](https://github.com/sguzman/typr/actions/r
 
 ## M6 checkpoint
 
-Phase 1 verified by [CI run 46935157281](https://github.com/sguzman/typr/actions/runs/46935157281) on 07a0b36c8345f676d764b567f3151e4fe184f519. Earlier formatting failure superseded.
+Phases 1–2 verified by [CI run 46935484033](https://github.com/sguzman/typr/actions/runs/46935484033) on f2a5d5b68f80df6384cdc7f910d02b4f9d0703a4. Script execution, equality diagnostics, typed normalization, complete template display and bounded named path resolution passed.
 
-Phase 2 implemented structured equality reasons, :explain-eq, typed :normalize, complete template display, help updates and explicit bounded named path resolution (1024 visited nodes, 64 active names). Existing equivalent API delegates to explanation. Regressions cover reason categories and transactional identity-only expansion rejection. No new mathematical laws. CI pending.
+Phase 3 adds four executable worked sessions, binary subprocess replay tests over the actual files, example guide and updated README/language reference. Original quick-start transcript now has an executable fixture; verification pending on phase 3 CI. No runtime changes.
 
-Next: inspect CI and repair if necessary, then executable worked research sessions and documentation. Human action: none until batched QA.
+Next: inspect CI, repair if needed, then versioned release candidate and batched local QA. Human action: none until candidate ready.

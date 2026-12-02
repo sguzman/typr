@@ -1,0 +1,7 @@
+# Same support is weaker than same sequence or multiplicity.
+:fn zero Nat Nat
+:body zero (mul 0)
+:eq semantic (map zero (range 1 3)) (unique (map zero (range 1 3)))
+:eq permutation (map zero (range 1 3)) (unique (map zero (range 1 3)))
+:explain-eq set (map zero (range 1 3)) (unique (map zero (range 1 3)))
+:normalize (sort (unique (range 1 3)))

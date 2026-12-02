@@ -1,0 +1,8 @@
+# A bodyless pipeline can establish conditional facts.
+:fn f Nat Nat
+:fn g Nat Nat
+:refine g even
+:compose h f g
+:signature h
+:explain (all even (map h (range 0 100001)))
+:eval (map h (range 1 3))

@@ -2,18 +2,17 @@
 
 A signature-first type theory calculator and research REPL, written in Rust.
 
-Typr lets you describe functions by their types and semantic properties before supplying implementations, compose them into typed expressions, and ask what can be established about the result without necessarily evaluating it.
+Describe functions by their types and semantic properties before supplying implementations. Compose typed pipelines, reason about refinements, compare collection expressions under different mathematical relations, and evaluate concrete numeric expressions when enough information is available.
 
-This is an experimental mathematical language, not a production compiler or a proof assistant. The current implementation is a prototype; its semantic answers are not yet certified.
+Typr is an experimental research language, not a production compiler or certified proof assistant.
 
 ## Quick start
 
 ```sh
-nix develop
-cargo run --locked
+nix run .
 ```
 
-Alternatively, use a Rust toolchain supporting edition 2024 and the locked dependencies.
+Or use a Rust toolchain supporting edition 2024: `cargo run --locked`.
 
 ```text
 :fn f Nat Nat
@@ -25,28 +24,49 @@ Alternatively, use a Rust toolchain supporting edition 2024 and the locked depen
 :eval (map f (range 1 3))
 ```
 
-Expected results, respectively: declaration, List Nat, unknown, annotation, false, body attachment, [2, 4, 6]. These are source-derived expectations; the baseline regression suite passes, but this exact interactive transcript has not been replayed. The important distinction is between knowing a type, knowing a property, and knowing concrete values.
+The first query is unknown; the second is false under the declared even-output property; the final evaluation gives [2, 4, 6]. The distinction between a type, a property and concrete values is central to Typr.
+
+Replay this exact session:
+
+```sh
+nix run . -- --script examples/signature-first.typr
+cargo run --locked -- --script examples/signature-first.typr
+```
+
+Use `:help` for interactive commands or `--help` for CLI options. Scripts can also be read from stdin with `--script -`; they stop at the first error.
+
+## Capabilities
+
+- Ground types: Nat, Bool, List, ordered products, tagged sums and function spaces.
+- Explicit signature templates, named composition and typed identities.
+- Universal parity refinements, conservative property inference and query explanations.
+- Sequence, syntactic, permutation, set and canonical equality with diagnostic reasons.
+- Typed normalization and bounded numeric evaluation.
+
+See [worked research sessions](examples/README.md) for executable examples. Opaque conclusions depend on declared assumptions; unknown is not false. Numeric evaluation is bounded and checked; general function application, implicit polymorphism, complete satisfiability and certified soundness are not implemented.
 
 ## Development
 
 ```sh
-nix flake check
-nix build
-nix run
+nix develop
 cargo test --locked
 cargo fmt --all -- --check
 cargo clippy --locked --all-targets
+nix flake check
+nix build
 ```
 
-The Nix flake uses the same locked nixpkgs release snapshot as nix-pilot at bootstrap. Cargo.lock remains authoritative for Rust dependencies.
+Cargo.lock and flake.lock pin dependencies. CI runs Cargo and Nix checks, including binary-level example replay.
 
 ## Project documents
 
-- [Vision](docs/VISION.md): recovered intent and proposed boundaries.
-- [Language reference](docs/LANGUAGE.md): existing prototype syntax.
-- [Semantic model](docs/SEMANTICS.md): current rules, intended guarantees, and gaps.
-- [Roadmap](docs/ROADMAP.md): ordered campaigns and acceptance criteria.
-- [Project state](docs/STATE.md): resumable execution checkpoint.
-- [Agent instructions](AGENTS.md): development and verification contract.
+- [Vision](docs/VISION.md)
+- [Language reference](docs/LANGUAGE.md)
+- [Semantic model](docs/SEMANTICS.md)
+- [Type calculus](docs/TYPE-CALCULUS.md)
+- [Collection reasoning](docs/COLLECTION-REASONING.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Project state](docs/STATE.md)
+- [Agent instructions](AGENTS.md)
 
-The original source is preserved in Git history at commit 42a37743eac7d72ca6a6da4885ca635863082edb. This bootstrap does not replace the original language.
+The original source is preserved in Git history at commit 42a37743eac7d72ca6a6da4885ca635863082edb.

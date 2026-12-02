@@ -1,0 +1,9 @@
+# Describe function-valued intermediates without executing them.
+:template lift ($A $B) $A (-> $A $B)
+:instantiate lift_nat lift Nat Bool
+:fn inspect (-> Nat Bool) Nat
+:refine inspect even
+:compose h lift_nat inspect
+:signature lift_nat
+:explain (all even (map h (range 0 100001)))
+:eval (map h (range 0 3))
