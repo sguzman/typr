@@ -48,3 +48,7 @@ Phases 1–3 verified by CI 46936060280 on 64b02dcc2780ceff9dea19c3119e4a73524c7
 **Human QA required.** Test the exact candidate commit above using the release checklist. No global installation necessary. Record build/version, example replay, interactive editing/history and error recovery. M6 remains open until local feedback is recorded. M7 not started. No GitHub release/tag created; versioned source candidate only.
 
 This documentation checkpoint records evidence for the exact candidate, not a claim that future commits have passed CI.
+
+## Local acceptance feedback — 2026-12-02
+
+User supplied local logs: Nix build, exact version, all tests and four script replays passed. Interactive bracketed multiline paste reproduced a defect: the entire submitted buffer was forwarded as a single command, yielding unknown command. Persistent history and interactive error recovery not yet confirmed. Fix dispatches each physical line in sequence, records history per nonblank command, continues after interactive errors and stops immediately on quit. Added regression tests for CRLF, comments, blank lines, state, error recovery and quit. Batch fail-fast behavior unchanged. Fix CI and targeted local retest pending; M6 remains open.

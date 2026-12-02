@@ -507,6 +507,27 @@ pub fn run_script(reader: impl io::BufRead, source: &str) -> Result<(), String> 
     Ok(())
 }
 
+/// Dispatch a submitted editor buffer as individual commands, including bracketed paste.
+/// Interactive errors do not abort subsequent commands; quit stops the entire buffer.
+fn dispatch_interactive_buffer(
+    env: &mut Env,
+    buffer: &str,
+    mut record_history: impl FnMut(&str),
+    mut report_error: impl FnMut(&str),
+) -> bool {
+    for line in buffer.lines() {
+        if !line.trim().is_empty() {
+            record_history(line);
+        }
+        match handle_command(env, line) {
+            Ok(true) => {}
+            Ok(false) => return false,
+            Err(err) => report_error(&err),
+        }
+    }
+    true
+}
+
 pub fn run_repl() -> Result<(), String> {
     let mut env = Env::default();
     seed_builtins(&mut env);
@@ -533,20 +554,22 @@ pub fn run_repl() -> Result<(), String> {
 
     loop {
         match editor.readline("tt> ") {
-            Ok(line) => {
-                if !line.trim().is_empty() {
-                    if let Err(err) = editor.add_history_entry(line.as_str()) {
-                        debug!(error = %err, "failed to add history entry");
-                    }
-                }
-
-                match handle_command(&mut env, &line) {
-                    Ok(true) => {}
-                    Ok(false) => break,
-                    Err(err) => {
+            Ok(buffer) => {
+                let keep_running = dispatch_interactive_buffer(
+                    &mut env,
+                    &buffer,
+                    |command| {
+                        if let Err(err) = editor.add_history_entry(command) {
+                            debug!(error = %err, "failed to add history entry");
+                        }
+                    },
+                    |err| {
                         debug!(error = %err, "command failed");
                         eprintln!("error: {err}");
-                    }
+                    },
+                );
+                if !keep_running {
+                    break;
                 }
             }
             Err(ReadlineError::Interrupted) => {
@@ -580,6 +603,44 @@ fn repl_history_path() -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn pasted_commands_execute_in_order_and_recover_from_errors() {
+        let mut env = Env::default();
+        let mut history = Vec::new();
+        let mut errors = Vec::new();
+        let keep_running = dispatch_interactive_buffer(
+            &mut env,
+            "# pasted session\r\n\r\n:fn f Nat Nat\r\n:bad\r\n:refine f even\r\n:body f (mul 2)\r\n:q\r\n:fn skipped Nat Nat",
+            |line| history.push(line.to_string()),
+            |error| errors.push(error.to_string()),
+        );
+        assert!(!keep_running);
+        assert_eq!(errors.len(), 1);
+        assert_eq!(history.len(), 6);
+        assert_eq!(history.last().unwrap(), ":q");
+        assert!(!env.funcs.contains_key("skipped"));
+        assert!(env.funcs["f"].body.is_some());
+        assert!(
+            env.funcs["f"]
+                .props
+                .contains(&crate::ast::FuncProp::ProducesEven)
+        );
+    }
+
+    #[test]
+    fn pasted_error_without_quit_keeps_repl_running() {
+        let mut env = Env::default();
+        let mut errors = Vec::new();
+        assert!(dispatch_interactive_buffer(
+            &mut env,
+            ":bad\n:fn f Nat Nat",
+            |_| {},
+            |error| errors.push(error.to_string()),
+        ));
+        assert_eq!(errors.len(), 1);
+        assert!(env.funcs.contains_key("f"));
+    }
 
     #[test]
     fn strips_hash_comments() {

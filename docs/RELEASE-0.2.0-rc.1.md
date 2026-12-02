@@ -39,3 +39,5 @@ Report build/version, script replay, REPL interaction/history and any unexpected
 ## Known limits
 
 Conditional reasoning is not a certified proof; assumptions are conservatively checked, not completely solved. Numeric evaluation uses bounded checked integers. Generic values, lambda/application and implicit polymorphism are not implemented. Named expansion is bounded; arbitrary nesting and total expression cost are not comprehensively bounded. Equality explanations identify rules, not formal proof certificates. No stable machine-readable output contract. Local interactive QA pending.
+
+Local QA update: original candidate built successfully on the user's machine and all four examples replayed correctly. Multiline interactive paste failed. A follow-up fix is in progress; verify its exact commit and repeat the interactive checklist before acceptance.
