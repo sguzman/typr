@@ -46,3 +46,5 @@ All phases passed [CI run 46929609758](https://github.com/sguzman/typr/actions/r
 Design checkpoint passed CI 46933495600. Phase 1 implemented explicit script/file/stdin mode, shared seeded command handler, line-aware fail-fast diagnostics, quiet batch tracing on stderr, help/version flags and subprocess regressions. Interactive mode preserved. CI pending.
 
 Next: inspect CI, repair if needed, then phase 2 diagnostics and equality explanations. Human action: none until batched QA.
+
+Phase 1 CI run 46934609305 passed Cargo tests/build and Nix check/build, including binary-level script regressions. Rustfmt reported one discrepancy in script_cli.rs; exact correction applied. Clippy skipped on failed run and full verification pending on repair commit. No functional changes.

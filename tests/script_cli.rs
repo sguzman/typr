@@ -55,7 +55,10 @@ fn file_mode_and_cli_flags() {
     let output = command().arg("--script").arg(&path).output().unwrap();
     std::fs::remove_file(&path).unwrap();
     assert!(output.status.success());
-    assert_eq!(String::from_utf8(output.stdout).unwrap().trim(), "[1, 2, 3]");
+    assert_eq!(
+        String::from_utf8(output.stdout).unwrap().trim(),
+        "[1, 2, 3]"
+    );
     assert!(output.stderr.is_empty());
     let output = command().arg("--script").arg(&path).output().unwrap();
     assert!(!output.status.success());
