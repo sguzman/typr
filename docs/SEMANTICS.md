@@ -34,3 +34,7 @@ The numeric domain decision is recorded in [NUMERIC-DOMAIN.md](NUMERIC-DOMAIN.md
 Finite cardinalities of Bool and representable function spaces are computed conservatively; input lower bounds saturate, permitting rejection of impossible injectivity without claiming a complete satisfiability solver. Numeric facts on generic collections are unknown, including on empty lists. Existential parity uses the negation of universal complementary parity, avoiding unnecessary materialization of large ranges. Opaque bodies short-circuit evaluation after type validation (unknown takes precedence over an unused materialization budget); concrete maps propagate resource limits. The REPL validates expressions before normalization; the raw AST normalizer and raw operator inference helpers remain syntactic utilities, not certified reasoning entrypoints. Full rewrite verification remains M4.
 
 M1 closure evidence: [CI run 46901817294](https://github.com/sguzman/typr/actions/runs/46901817294), implementation commit e79b258236b6f3ca2c5bc1fe97e34b16b8bde939. Passing tests do not establish a formal soundness theorem.
+
+## M2/M3 implementation update
+
+S8 addressed by typed live composition and identities (CI 46907434428). M3 adds exact parity predicates, transactional output refinements and conservative explanation provenance (CI 46918379040). S6 remains M4; see COLLECTION-REASONING.md. Neither passing suites nor explanation inventories constitute formal proofs.

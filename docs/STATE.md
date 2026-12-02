@@ -3,7 +3,7 @@
 Bootstrap date: 2026-12-01 (local time).
 Original baseline: 42a37743eac7d72ca6a6da4885ca635863082edb.
 Verified bootstrap implementation: 9b86f00a52464887c35b7a7faa91e5b97b234a5c.
-Current campaign: M3, refinement logic (in progress).
+Current campaign: M4, collection reasoning (design checkpoint).
 
 ## B0 — verified and complete
 
@@ -29,12 +29,14 @@ All four phases passed [CI run 46907434428](https://github.com/sguzman/typr/acti
 
 Closure audit: parity maps preserve or swap universal facts or yield a constant parity; injectivity and monotonicity transfer through justified components; typed identities remove no primitive step. The conclusions are conditional on validated primitive assumptions. Path flattening currently has no dedicated expansion/depth budget; generic concrete values and complete extensional equivalence are unsupported. These limitations are not formal soundness claims.
 
-## M3 checkpoint
+## M3 — verified and complete
 
-Phases 1–3 passed CI on 3a58f63de27d7755cad926a09808f35a35703091, [run 46910627504](https://github.com/sguzman/typr/actions/runs/46910627504). Phase 2 separately passed run 46910237377.
+All phases passed [CI run 46918379040](https://github.com/sguzman/typr/actions/runs/46918379040) on de19cbf99abffc84950b7933552ac92ba26d99ae. Recursive typed parity predicates, exact complement/intersection, vacuity, transactional output refinements, live composition, structured explanations, and 432 differential quantifier cases passed. Earlier formatting failures are superseded. Provenance is a conservative inventory, not a proof certificate; refinement constraints remain parity-only.
 
-Phase 4 adds end-to-end tests of live refinement, composed identity, explanation changes, failed constraint rollback, body attachment and same-signature reset, plus 432 small-range differential checks of parity quantifiers. Audit documents exact parity denotation versus query uncertainty and conservative provenance. No runtime changes. CI pending for this final regression commit.
+## M4 checkpoint
 
-Next: inspect CI, correct failures if needed, record M3 verified closure only after passing. Then M4 collection reasoning. Human action: none.
+Collection reasoning specification in [COLLECTION-REASONING.md](COLLECTION-REASONING.md). Source audit identifies current equality modes, canonical normalization and typed validation boundaries. No M4 runtime changes yet.
 
-Phase 4 CI run 46917057034 passed Cargo tests/build and Nix check/build; rustfmt alone failed. Applied exact three reported formatting corrections; Clippy and full CI still require verification on the repair commit.
+Next: phase 1 baseline differential regressions for equality relations and existing normalization; then typed structural equivalence with live paths and mode-specific laws. Preserve distinction between syntax, sequence, multiset and set equality. No M5 work yet.
+
+Human action: none.
