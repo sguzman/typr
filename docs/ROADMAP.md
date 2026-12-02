@@ -5,7 +5,7 @@ Status definitions: pending, in progress, implemented/unverified, verified. A mi
 | Milestone | Campaign | Acceptance |
 | --- | --- | --- |
 | B0 (verified) | Bootstrap | Recovered vision, source audit, language docs, agent contract, locked Nix shell/package, CI, baseline build/test evidence and resumable state. |
-| M1 | Semantic foundation | Decide Nat/Int domains; reproduce S1–S5/S7; validate signatures, numeric query domains and assumptions; make overflow, resource limits, false and unknown distinct; regression tests. |
+| M1 (verified) | Semantic foundation | Decide Nat/Int domains; reproduce S1–S5/S7; validate signatures, numeric query domains and assumptions; make overflow, resource limits, false and unknown distinct; regression tests. |
 | M2 | Signature algebra | Typed identities and named composition, reject mismatches, pipeline associativity and identity tests; compose bodyless functions and propagate justified facts. |
 | M3 | Refinement logic | Typed predicates, negation and conjunction with documented three-valued semantics; consistency checks and explanation/provenance. |
 | M4 | Collection reasoning | Verify equality relations, canonicalization, rewrites and symbolic query soundness with differential tests over small concrete domains. |

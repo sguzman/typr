@@ -3,7 +3,7 @@
 Bootstrap date: 2026-12-01 (local time).
 Original baseline: 42a37743eac7d72ca6a6da4885ca635863082edb.
 Verified bootstrap implementation: 9b86f00a52464887c35b7a7faa91e5b97b234a5c.
-Current campaign: M1, mathematical soundness (in progress).
+Current campaign: M2, signature algebra (not started).
 
 ## B0 — verified and complete
 
@@ -17,12 +17,14 @@ Current campaign: M1, mathematical soundness (in progress).
 
 Baseline tests pass; this does not prove semantic soundness. The source-derived REPL transcript has not been replayed as an end-to-end session. CI is on Ubuntu; aarch64-linux and the user's local environment were not independently tested. Clippy ran without treating warnings as errors.
 
-## M1 checkpoint
+## M1 — verified and complete
 
-All six initial correction groups passed CI on bed2e0138d0bc340b583d5990d45b6d12d62c094, [run 46897070629](https://github.com/sguzman/typr/actions/runs/46897070629).
+All six correction groups and final audit regressions passed CI on e79b258236b6f3ca2c5bc1fe97e34b16b8bde939, [run 46901817294](https://github.com/sguzman/typr/actions/runs/46901817294). Nat domain, signature/body validation, transactional assumptions, empty collections, range boundaries, distinct resource limits, compound signatures, conservative carrier cardinality checks, and opaque structural reasoning implemented.
 
-Final audit changes: conservative finite-carrier cardinality validation for injectivity, no numeric facts on nonnumeric collections, symbolic existential parity from the negated complementary universal, typed REPL normalization, explicit regression tests for opaque versus concrete resource limits. These changes are committed but unverified pending CI. General satisfiability, proof provenance, and complete rewrite soundness are deferred to M3/M4. No M2 work yet.
+Limitations: bounded concrete evaluator, conservative assumption checking, no complete satisfiability solver or formal soundness proof. Full proof provenance and rewrite verification remain M3/M4. This documentation-only closure records evidence for the implementation commit above.
 
-Next: inspect CI for this final audit commit, resolve any failures, record verified M1 closure in roadmap and state, then begin M2 on a subsequent turn.
+## Next — M2
+
+Design and implement typed named composition and identities without requiring bodies. Preserve pipeline order, reject incompatible signatures, propagate only justified properties, test associativity and identity laws, and retain opaque composition. First document semantics of composition and binding/redefinition before changing the runtime. Keep M3 out of scope until M2 acceptance is verified.
 
 Human action: none.
