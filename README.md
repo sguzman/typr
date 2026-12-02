@@ -25,7 +25,7 @@ Alternatively, use a Rust toolchain supporting edition 2024 and the locked depen
 :eval (map f (range 1 3))
 ```
 
-Expected results, respectively: declaration, List Nat, unknown, annotation, false, body attachment, [2, 4, 6]. These are source-derived expectations until CI verifies the regression suite. The important distinction is between knowing a type, knowing a property, and knowing concrete values.
+Expected results, respectively: declaration, List Nat, unknown, annotation, false, body attachment, [2, 4, 6]. These are source-derived expectations; the baseline regression suite passes, but this exact interactive transcript has not been replayed. The important distinction is between knowing a type, knowing a property, and knowing concrete values.
 
 ## Development
 
