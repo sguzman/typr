@@ -22,3 +22,5 @@ Higher-order signatures can use Arrow in input/output recursively, including pro
 4. Final differential finite-cardinality checks and end-to-end regressions, documentation and CI closure.
 
 The above scope realizes the original signature-first direction without claiming a fully expressive programming language. Product/sum and explicit template syntax are implementation choices within M5; further categorical interpretation belongs to M7.
+
+Phase 2 syntax: `:template name ($A $B) input output` and `:instantiate fresh name ground-type ...`. Template parameters are distinct `$`-prefixed atoms (ASCII alphanumeric/underscore suffix); constructor positions cannot be substituted. Templates are immutable in a separate namespace and instantiated functions are fresh ordinary declarations. Unused parameters are allowed but must still receive arguments. This is explicit signature substitution, not a polymorphic function implementation.

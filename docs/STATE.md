@@ -39,6 +39,6 @@ All phases passed [CI run 46924189639](https://github.com/sguzman/typr/actions/r
 
 ## M5 checkpoint
 
-Phase 1 implemented: ground Prod/Sum types, recursive parsing and parseable display (including Arrow), checked exact finite cardinality and saturating lower bounds, structural compatibility and existing transactional injection checks. Added parser, finite/infinite cardinality, live composition and invalid constraint regressions. No generic value evaluator. CI pending; design checkpoint CI was running at inspection.
+Phase 1 verified by CI [46925117168](https://github.com/sguzman/typr/actions/runs/46925117168) on 41546b29a7471905010b0a88f60ebffb755dcf1f. Phase 2 implements explicit signature templates with separate syntax, validated ground substitution, independent fresh primitive instances, transactional registration/instantiation, REPL commands and regressions. No implicit polymorphism or shared implementation. CI pending.
 
-Next: inspect CI and address failures; implement explicit parameterized signature templates, with separate template variables and ground instantiation, then higher-order interface integration. Human action: none.
+Next: inspect CI, correct failures, then higher-order interface integration and composite-carrier boundary regressions. Final finite-cardinality differential audit remains phase 4. Human action: none.

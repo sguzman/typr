@@ -5,6 +5,7 @@ pub mod facts;
 pub mod parser;
 pub mod query;
 pub mod repl;
+pub mod template;
 pub mod typecheck;
 
 #[cfg(test)]

@@ -4,6 +4,7 @@ use tracing::info;
 
 use crate::algebra::{Definition, TypedPath};
 use crate::ast::{FuncProp, Name, Op, ParitySet, Pred, Ty};
+use crate::template::Template;
 use crate::typecheck::validate_spec;
 
 #[derive(Clone, Debug)]
@@ -30,9 +31,35 @@ pub struct Env {
     pub funcs: HashMap<Name, FuncSpec>,
     pub trace: bool,
     pub definitions: HashMap<Name, Definition>,
+    pub templates: HashMap<Name, Template>,
 }
 
 impl Env {
+    pub fn register_template(&mut self, name: Name, template: Template) -> Result<(), String> {
+        if self.templates.contains_key(&name) {
+            return Err(format!("template '{name}' is already defined"));
+        }
+        self.templates.insert(name, template);
+        Ok(())
+    }
+
+    pub fn instantiate_template(
+        &mut self,
+        name: Name,
+        template: &str,
+        args: &[Ty],
+    ) -> Result<(), String> {
+        if self.funcs.contains_key(&name) || self.definitions.contains_key(&name) {
+            return Err(format!("name '{name}' is already defined"));
+        }
+        let spec = self
+            .templates
+            .get(template)
+            .ok_or_else(|| format!("unknown template '{template}'"))?
+            .instantiate(args)?;
+        self.declare(name, spec)
+    }
+
     pub fn resolve(&self, name: &str) -> Result<TypedPath, String> {
         crate::algebra::resolve(self, name)
     }

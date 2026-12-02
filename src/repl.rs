@@ -14,6 +14,7 @@ use crate::parser::{
     parse_two_sexps, parse_ty_from_sexp,
 };
 use crate::query::{answer_query, equivalent, explain_query, normalize_expr};
+use crate::template::Template;
 use crate::typecheck::{type_of_expr, validate_spec};
 
 fn print_help() {
@@ -23,6 +24,8 @@ fn print_help() {
     println!("  :trace on|off");
     println!("  :show");
     println!("  :fn <name> <InTy> <OutTy>            -- signature-only function declaration");
+    println!("  :template <name> ($A ...) <input> <output>");
+    println!("  :instantiate <name> <template> <type> ...");
     println!("  :compose <name> <first> <second>    -- ordered named composition");
     println!("  :identity <name> <type>             -- typed identity");
     println!("  :signature <name>                   -- resolve a function signature");
@@ -65,6 +68,12 @@ fn print_help() {
 
 fn show_env(env: &Env) {
     println!("trace = {}", env.trace);
+    println!("Templates:");
+    let mut templates: Vec<_> = env.templates.iter().collect();
+    templates.sort_by_key(|(name, _)| *name);
+    for (name, template) in templates {
+        println!("  {name} {:?}", template.parameters());
+    }
     println!("Functions:");
     if env.funcs.is_empty() && env.definitions.is_empty() {
         println!("  (none)");
@@ -236,6 +245,42 @@ pub fn handle_command(env: &mut Env, line: &str) -> Result<bool, String> {
             }
         }
         println!("trace = {}", env.trace);
+        return Ok(true);
+    }
+
+    if let Some(rest) = trimmed.strip_prefix(":template ") {
+        let Sexp::List(parts) = parse_sexp(&format!("({rest})"))? else {
+            return Err("invalid template declaration".to_string());
+        };
+        let [Sexp::Atom(name), Sexp::List(params), input, output] = parts.as_slice() else {
+            return Err("usage: :template <name> ($A ...) <input> <output>".to_string());
+        };
+        let parameters = params
+            .iter()
+            .map(|param| match param {
+                Sexp::Atom(name) => Ok(name.clone()),
+                _ => Err("template parameters must be atoms".to_string()),
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        let template = Template::new(parameters, input.clone(), output.clone())?;
+        env.register_template(name.clone(), template)?;
+        println!("declared signature template '{name}'");
+        return Ok(true);
+    }
+
+    if let Some(rest) = trimmed.strip_prefix(":instantiate ") {
+        let Sexp::List(parts) = parse_sexp(&format!("({rest})"))? else {
+            return Err("invalid template instantiation".to_string());
+        };
+        let [Sexp::Atom(name), Sexp::Atom(template), args @ ..] = parts.as_slice() else {
+            return Err("usage: :instantiate <name> <template> <type> ...".to_string());
+        };
+        let args = args
+            .iter()
+            .map(parse_ty_from_sexp)
+            .collect::<Result<Vec<_>, _>>()?;
+        env.instantiate_template(name.clone(), template, &args)?;
+        println!("instantiated signature '{name}' from '{template}'");
         return Ok(true);
     }
 
