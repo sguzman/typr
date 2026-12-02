@@ -3,7 +3,7 @@
 Bootstrap date: 2026-12-01 (local time).
 Original baseline: 42a37743eac7d72ca6a6da4885ca635863082edb.
 Verified bootstrap implementation: 9b86f00a52464887c35b7a7faa91e5b97b234a5c.
-Current campaign: M2, signature algebra (in progress).
+Current campaign: M3, refinement logic (design checkpoint).
 
 ## B0 — verified and complete
 
@@ -23,14 +23,14 @@ All six correction groups and final audit regressions passed CI on e79b258236b6f
 
 Limitations: bounded concrete evaluator, conservative assumption checking, no complete satisfiability solver or formal soundness proof. Full proof provenance and rewrite verification remain M3/M4. This documentation-only closure records evidence for the implementation commit above.
 
-## M2 checkpoint
+## M2 — verified and complete
 
-Phases 1 and 2 passed CI run 46906417991. Phase 3 implementation 896f4e7bda322035a4d463c02107638579fd1d4f is undergoing CI [run 46906944984](https://github.com/sguzman/typr/actions/runs/46906944984) at this checkpoint.
+All four phases passed [CI run 46907434428](https://github.com/sguzman/typr/actions/runs/46907434428) on 6b857eef4661b25746cab50af80ebdad71b5ae51. Typed paths, live named compositions, identities, map integration, property transfer and evaluation, mismatch and cycle rejection, and end-to-end identity/associativity regressions are implemented. Earlier CI failures were formatting-only and are superseded.
 
-Phase 4 adds end-to-end regression coverage for associative paths, left/right identity with opaque and concrete functions, resource limits and overflow, and invalid direct mutations at map boundaries. Updated signature-algebra documentation. No runtime changes in this phase. All M2 implementation phases are present; final CI and closure audit remain outstanding.
+Closure audit: parity maps preserve or swap universal facts or yield a constant parity; injectivity and monotonicity transfer through justified components; typed identities remove no primitive step. The conclusions are conditional on validated primitive assumptions. Path flattening currently has no dedicated expansion/depth budget; generic concrete values and complete extensional equivalence are unsupported. These limitations are not formal soundness claims.
 
-Next: inspect CI for both phase 3 and phase 4, fix failures, audit derived properties, record verified closure only when acceptance is satisfied. No M3 work yet.
+## M3 checkpoint
+
+Design documented in [REFINEMENT-LOGIC.md](REFINEMENT-LOGIC.md). No M3 runtime changes yet. Next implement predicate AST, parser, type checking, concrete and symbolic evaluation for negation and conjunction, with tests. Then extend consistency checking and structured explanation/provenance. Keep M4 collection rewrite work separate.
 
 Human action: none.
-
-CI follow-up: phase 3 run 46906944984 passed Cargo tests/build and Nix check/build; rustfmt failed on three locations, now corrected exactly from logs. Phase 4 run 46907225554 was still running at inspection. Check latest CI before closure; no semantic changes in this formatting repair.

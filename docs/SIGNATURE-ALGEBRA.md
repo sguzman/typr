@@ -24,3 +24,7 @@ Injectivity propagates if every component is injective. Monotonicity propagates 
 4. Add law and end-to-end regression tests, update language reference, verify CI and close M2.
 
 No new numeric domains, predicate logic or generic concrete evaluator in M2. Syntax is an implementation decision within the approved roadmap and may be refined before closure.
+
+## Verification and limitations
+
+All four phases verified by [CI run 46907434428](https://github.com/sguzman/typr/actions/runs/46907434428). Expanded paths currently have no dedicated depth or size budget. Generic carriers remain symbolic; path equality is structural rather than a complete extensional equivalence decision. Derived properties are conditional on primitive assumptions.
