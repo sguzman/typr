@@ -1,7 +1,7 @@
 use std::collections::{BTreeSet, HashSet};
 use std::fmt;
 
-use tracing::{debug, trace, warn};
+use tracing::{debug, trace};
 
 use crate::ast::{Expr, FuncProp, Op};
 use crate::env::{Env, FuncSpec};
@@ -376,13 +376,6 @@ pub fn facts_of_expr(env: &Env, expr: &Expr) -> Result<CollectionFacts, String> 
 
             let produces_even = props.contains(&FuncProp::ProducesEven);
             let produces_odd = props.contains(&FuncProp::ProducesOdd);
-
-            if produces_even && produces_odd {
-                warn!(
-                    function,
-                    "function is marked as both ProducesEven and ProducesOdd"
-                );
-            }
 
             if facts.nonempty == Tri::False {
                 facts.all_even = Tri::True;

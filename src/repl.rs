@@ -13,7 +13,7 @@ use crate::parser::{
     parse_ty,
 };
 use crate::query::{answer_query, equivalent, normalize_expr};
-use crate::typecheck::{type_of_expr, validate_nat_body};
+use crate::typecheck::{type_of_expr, validate_spec};
 
 fn print_help() {
     println!("Commands:");
@@ -235,8 +235,10 @@ pub fn handle_command(env: &mut Env, line: &str) -> Result<bool, String> {
             .get_mut(name)
             .ok_or_else(|| format!("unknown function '{name}'"))?;
 
-        validate_nat_body(spec, &body)?;
-        spec.body = Some(body.clone());
+        let mut candidate = spec.clone();
+        candidate.body = Some(body.clone());
+        validate_spec(&candidate)?;
+        *spec = candidate;
 
         if env.trace {
             info!(function = name, body = %body, ?inferred, "attached function body");
@@ -276,7 +278,10 @@ pub fn handle_command(env: &mut Env, line: &str) -> Result<bool, String> {
             .get_mut(name)
             .ok_or_else(|| format!("unknown function '{name}'"))?;
 
-        spec.props.insert(prop.clone());
+        let mut candidate = spec.clone();
+        candidate.props.insert(prop.clone());
+        validate_spec(&candidate)?;
+        *spec = candidate;
         println!("annotated '{name}' with {prop}");
         return Ok(true);
     }

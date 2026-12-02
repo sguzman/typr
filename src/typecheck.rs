@@ -1,7 +1,8 @@
 use tracing::{debug, trace};
 
-use crate::ast::{Expr, Op, Ty};
+use crate::ast::{Expr, FuncProp, Op, Ty};
 use crate::env::{Env, FuncSpec};
+use crate::facts::infer_props_from_body;
 
 pub fn validate_nat_body(spec: &FuncSpec, body: &Op) -> Result<(), String> {
     if spec.input != Ty::Nat || spec.output != Ty::Nat {
@@ -16,6 +17,38 @@ pub fn validate_nat_body(spec: &FuncSpec, body: &Op) -> Result<(), String> {
     }
     if !nonnegative(body) {
         return Err("Nat bodies require nonnegative arithmetic constants".to_string());
+    }
+    Ok(())
+}
+
+pub fn validate_spec(spec: &FuncSpec) -> Result<(), String> {
+    let even = spec.props.contains(&FuncProp::ProducesEven);
+    let odd = spec.props.contains(&FuncProp::ProducesOdd);
+    if even && odd {
+        return Err("conflicting parity assumptions".to_string());
+    }
+    if (even || odd) && spec.output != Ty::Nat {
+        return Err("parity assumptions require Nat output".to_string());
+    }
+    if spec.props.contains(&FuncProp::Monotone)
+        && (spec.input != Ty::Nat || spec.output != Ty::Nat)
+    {
+        return Err("monotonicity currently requires Nat -> Nat".to_string());
+    }
+    if spec.props.contains(&FuncProp::Injective)
+        && spec.input == Ty::Nat
+        && spec.output == Ty::Bool
+    {
+        return Err("Nat cannot inject into Bool".to_string());
+    }
+    if let Some(body) = &spec.body {
+        validate_nat_body(spec, body)?;
+        let inferred = infer_props_from_body(body);
+        for prop in &spec.props {
+            if !inferred.contains(prop) {
+                return Err(format!("body does not establish assumed property {prop}"));
+            }
+        }
     }
     Ok(())
 }
@@ -46,9 +79,7 @@ pub fn type_of_expr(env: &Env, expr: &Expr) -> Result<Ty, String> {
                 .get(name)
                 .ok_or_else(|| format!("unknown function '{name}'"))?;
 
-            if let Some(body) = &func.body {
-                validate_nat_body(func, body)?;
-            }
+            validate_spec(func)?;
 
             match inner_ty {
                 Ty::List(elem_ty) => {

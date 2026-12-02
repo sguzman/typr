@@ -34,14 +34,46 @@ fn s1_negative_ranges_rejected() {
 }
 
 #[test]
-fn s2_conflicting_assumptions_accepted() {
+fn s2_conflicting_assumptions_rejected_transactionally() {
     let mut env = env();
-    handle_command(&mut env, ":prop double produces_odd").unwrap();
-    assert!(env.funcs["double"].props.contains(&FuncProp::ProducesOdd));
+    assert!(handle_command(&mut env, ":prop double produces_odd").is_err());
+    assert!(!env.funcs["double"].props.contains(&FuncProp::ProducesOdd));
     assert_eq!(
         query(&env, "(all odd (map double (range 1 2)))").unwrap(),
-        Some(true)
+        Some(false)
     );
+    handle_command(&mut env, ":fn opaque Nat Nat").unwrap();
+    handle_command(&mut env, ":prop opaque produces_even").unwrap();
+    assert!(handle_command(&mut env, ":prop opaque produces_odd").is_err());
+    assert!(handle_command(&mut env, ":body opaque (add 1)").is_err());
+    assert!(env.funcs["opaque"].body.is_none());
+    handle_command(&mut env, ":body opaque (mul 2)").unwrap();
+    assert!(handle_command(&mut env, ":body opaque (add 1)").is_err());
+    assert_eq!(env.funcs["opaque"].body, Some(Op::Mul(2)));
+}
+
+#[test]
+fn s2_direct_api_cannot_bypass_validation() {
+    let mut env = env();
+    let spec = env.funcs.get_mut("double").unwrap();
+    spec.props.insert(FuncProp::ProducesOdd);
+    assert!(query(&env, "(all odd (map double (range 1 2)))").is_err());
+    let expr = parse_expr_str("(map double (range 1 2))").unwrap();
+    assert!(eval_expr(&env, &expr).is_err());
+}
+
+#[test]
+fn s2_assumptions_respect_signature_and_body() {
+    let mut env = env();
+    handle_command(&mut env, ":fn flag Nat Bool").unwrap();
+    for prop in ["produces_even", "monotone", "injective"] {
+        assert!(handle_command(&mut env, &format!(":prop flag {prop}")).is_err());
+    }
+    assert!(env.funcs["flag"].props.is_empty());
+    handle_command(&mut env, ":fn constant Nat Nat").unwrap();
+    handle_command(&mut env, ":body constant (mul 0)").unwrap();
+    assert!(handle_command(&mut env, ":prop constant injective").is_err());
+    handle_command(&mut env, ":prop constant monotone").unwrap();
 }
 
 #[test]

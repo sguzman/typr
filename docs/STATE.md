@@ -19,10 +19,10 @@ Baseline tests pass; this does not prove semantic soundness. The source-derived 
 
 ## M1 checkpoint
 
-Legacy characterization: all seven tests passed on commit 258b65506068ef7bbc5d810a518870b2cd53a3f7, [CI run 46802842431](https://github.com/sguzman/typr/actions/runs/46802842431). Cargo and Nix build/check passed; rustfmt failed on one line in legacy_audit.rs, so Clippy was skipped.
+Legacy characterization passed all seven tests on 258b65506068ef7bbc5d810a518870b2cd53a3f7; only rustfmt failed. S1/S3 implementation c0168615870742c622ccc0f18a1d064145a41e13 passed [CI run 46803773072](https://github.com/sguzman/typr/actions/runs/46803773072).
 
-This change fixes the reported formatting discrepancy and implements the initial S1/S3 domain restrictions: nonnegative Nat endpoints and arithmetic constants, Nat -> Nat bodies, checks at typechecking and REPL mutation boundaries, numeric-only concrete evaluation and queries. Opaque nonnumeric signatures still typecheck. Three characterization tests converted to desired regressions. Other legacy cases intentionally remain unchanged. This change is unverified until CI.
+This change implements S2: validate function specs at expression typing boundaries, reject conflicting parity and ill-typed properties, require arithmetic bodies to establish explicit properties by conservative inference, reject Nat-to-Bool injectivity, and make REPL updates transactional. New tests cover direct API bypass, failed mutations and compatible assumptions. CI pending. General satisfiability, additional finite-domain checks and proof provenance are not implemented; explicit opaque annotations remain assumptions.
 
-Next: inspect CI, then S2 assumption validation; follow with S4/S5 and S7. Review numeric queries through nested opaque expressions and the scope of collection predicates before M1 closure. Full provenance is deferred to M3. No M2 work yet.
+Next: check CI, then repair S4/S5 evaluation boundaries and resource handling, then S7. Review nested opaque expressions and collection predicates before M1 closure. No M2 work yet.
 
 Human action: none.
