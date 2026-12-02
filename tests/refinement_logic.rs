@@ -52,10 +52,7 @@ fn contradictions_and_tautologies_need_no_body_or_materialization() {
 fn compound_predicates_preserve_correlation_and_typing() {
     let mut env = Env::default();
     seed_builtins(&mut env);
-    assert_eq!(
-        query(&env, "(any (and even odd) (range 0 3))"),
-        Some(false)
-    );
+    assert_eq!(query(&env, "(any (and even odd) (range 0 3))"), Some(false));
     assert_eq!(
         query(
             &env,
@@ -74,4 +71,44 @@ fn compound_predicates_preserve_correlation_and_typing() {
     ] {
         assert!(parse_pred(&parse_sexp(pred).unwrap()).is_err());
     }
+}
+
+#[test]
+fn refinement_is_transactional_and_visible_through_live_composition() {
+    let mut env = Env::default();
+    seed_builtins(&mut env);
+    handle_command(&mut env, ":fn f Nat Nat").unwrap();
+    handle_command(&mut env, ":compose h f add1").unwrap();
+    let source = "(all odd (map h (range 1 100001)))";
+    assert_eq!(query(&env, source), None);
+    handle_command(&mut env, ":refine f (and even (not odd))").unwrap();
+    assert_eq!(query(&env, source), Some(true));
+    let original = env.funcs["f"].props.clone();
+    for command in [
+        ":refine f odd",
+        ":refine f (and even odd)",
+        ":refine f (and even missing)",
+        ":refine h even",
+        ":body f (add 1)",
+    ] {
+        assert!(handle_command(&mut env, command).is_err());
+        assert_eq!(env.funcs["f"].props, original);
+    }
+    handle_command(&mut env, ":refine f (not (and even odd))").unwrap();
+    assert_eq!(env.funcs["f"].props, original);
+    handle_command(&mut env, ":body f (mul 2)").unwrap();
+    assert_eq!(query(&env, source), Some(true));
+}
+
+#[test]
+fn refinement_checks_output_type_and_concrete_body() {
+    let mut env = Env::default();
+    seed_builtins(&mut env);
+    handle_command(&mut env, ":fn flag Nat Bool").unwrap();
+    assert!(handle_command(&mut env, ":refine flag even").is_err());
+    assert!(handle_command(&mut env, ":refine double odd").is_err());
+    assert!(handle_command(&mut env, ":refine add1 even").is_err());
+    handle_command(&mut env, ":fn encode Bool Nat").unwrap();
+    handle_command(&mut env, ":refine encode (not even)").unwrap();
+    assert_eq!(env.funcs["encode"].props.len(), 1);
 }

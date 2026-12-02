@@ -3,7 +3,7 @@ use std::collections::{BTreeSet, HashMap};
 use tracing::info;
 
 use crate::algebra::{Definition, TypedPath};
-use crate::ast::{FuncProp, Name, Op, Ty};
+use crate::ast::{FuncProp, Name, Op, ParitySet, Pred, Ty};
 use crate::typecheck::validate_spec;
 
 #[derive(Clone, Debug)]
@@ -68,6 +68,31 @@ impl Env {
             return Err(err);
         }
         Ok(())
+    }
+
+    /// Add a universal output refinement to a primitive transactionally.
+    pub fn refine(&mut self, name: &str, pred: &Pred) -> Result<(), String> {
+        let mut candidate = self
+            .funcs
+            .get(name)
+            .ok_or_else(|| format!("expected primitive function '{name}'"))?
+            .clone();
+        if candidate.output != Ty::Nat {
+            return Err("parity refinements require Nat output".to_string());
+        }
+        match pred.parity_set() {
+            ParitySet::Empty => {
+                return Err("empty output refinement on inhabited input".to_string());
+            }
+            ParitySet::Even => {
+                candidate.props.insert(FuncProp::ProducesEven);
+            }
+            ParitySet::Odd => {
+                candidate.props.insert(FuncProp::ProducesOdd);
+            }
+            ParitySet::Full => {}
+        }
+        self.declare(name.to_string(), candidate)
     }
 
     pub fn define(&mut self, name: Name, definition: Definition) -> Result<(), String> {

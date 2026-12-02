@@ -30,3 +30,5 @@ Arithmetic bodies require Nat -> Nat and nonnegative add/multiply constants. Exp
 Named algebra commands: `:compose h f g` defines g after f; `:identity i (List Nat)` defines a typed identity; `:signature h` resolves endpoints. Derived names work in map expressions. Their properties and available arithmetic bodies are resolved live, not copied at declaration. Generic values remain symbolic. See SIGNATURE-ALGEBRA.md.
 
 Element predicates accept recursive `(not P)` and `(and P Q)` over Nat, including in `all` and `any`. The parity-only fragment normalizes exactly to empty, even, odd or full subsets; tautologies and contradictions retain correct quantifier vacuity even for opaque functions. Nonnumeric parity queries remain type errors.
+
+`:refine f (and even (not odd))` constrains every output of a primitive with Nat output. It normalizes to the existing parity properties, rejects empty or conflicting constraints and incompatible bodies transactionally, and leaves tautological constraints as no-ops. Derived names cannot be annotated directly; live compositions observe refinements of their primitives.

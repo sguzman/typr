@@ -31,8 +31,10 @@ Closure audit: parity maps preserve or swap universal facts or yield a constant 
 
 ## M3 checkpoint
 
-Phase 1 implemented: recursive Pred::Not/And, public parity-set denotation, recursive parsing and exact quantified symbolic rules for empty/full/singleton parity sets; concrete fallback evaluates the same predicates. Type checking precedes simplification. Regression tests cover parser round trips, malformed predicates, correlation, opaque and oversized ranges, vacuity and ill-typed carriers. CI pending.
+Phase 1 commit cb045232fcda06fd02da40b9dcb087a2ffa89dd0 passed Cargo tests/build and Nix check/build in CI run 46909747371; rustfmt failed on two locations, corrected in this change.
 
-Next: inspect CI; implement phase 2 transactional universal output refinement annotation using existing primitive parity properties, then structured explanations (phase 3), end-to-end verification (phase 4). No M4 work yet.
+Phase 2 implemented: Env::refine and :refine accept typed universal output constraints; exact parity normalization translates to existing properties, rejects empty and conflicting refinements and incompatible bodies, validates output type, treats full refinement as no-op. Transactional updates are visible through live compositions. Added regression tests and language documentation. New CI pending.
+
+Next: verify CI, then implement structured explanations distinguishing structural/logical/concrete answers and unknown causes with clearly labeled dependency inventory, preserving answer_query API. No M4 work yet.
 
 Human action: none.

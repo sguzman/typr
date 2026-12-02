@@ -172,9 +172,7 @@ pub fn parse_pred(s: &Sexp) -> Result<Pred, String> {
             other => Err(format!("unknown predicate '{other}' (expected even|odd)")),
         },
         Sexp::List(items) => match items.as_slice() {
-            [Sexp::Atom(op), inner] if op == "not" => {
-                Ok(Pred::Not(Box::new(parse_pred(inner)?)))
-            }
+            [Sexp::Atom(op), inner] if op == "not" => Ok(Pred::Not(Box::new(parse_pred(inner)?))),
             [Sexp::Atom(op), lhs, rhs] if op == "and" => Ok(Pred::And(
                 Box::new(parse_pred(lhs)?),
                 Box::new(parse_pred(rhs)?),

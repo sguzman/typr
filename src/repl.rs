@@ -10,8 +10,8 @@ use crate::ast::{EqMode, Query, Sexp};
 use crate::env::{Env, FuncSpec, seed_builtins};
 use crate::facts::{EvalResult, effective_props, eval_expr, infer_props_from_body, path_props};
 use crate::parser::{
-    parse_expr, parse_expr_str, parse_op_str, parse_query_str, parse_sexp, parse_two_sexps,
-    parse_ty_from_sexp,
+    parse_expr, parse_expr_str, parse_op_str, parse_pred, parse_query_str, parse_sexp,
+    parse_two_sexps, parse_ty_from_sexp,
 };
 use crate::query::{answer_query, equivalent, normalize_expr};
 use crate::typecheck::{type_of_expr, validate_spec};
@@ -30,6 +30,7 @@ fn print_help() {
     println!(
         "  :prop <name> <prop>                  -- prop: produces_even|produces_odd|monotone|injective"
     );
+    println!("  :refine <name> <pred>               -- universal output refinement");
     println!("  :type <expr-sexp>");
     println!("  :query <query-sexp>");
     println!(
@@ -315,6 +316,17 @@ pub fn handle_command(env: &mut Env, line: &str) -> Result<bool, String> {
                 .join(", ");
             println!("inferred properties: [{rendered}]");
         }
+        return Ok(true);
+    }
+
+    if let Some(rest) = trimmed.strip_prefix(":refine ") {
+        let (name, pred) = parse_two_sexps(rest)?;
+        let Sexp::Atom(name) = name else {
+            return Err("usage: :refine <name> <pred>".to_string());
+        };
+        let pred = parse_pred(&pred)?;
+        env.refine(&name, &pred)?;
+        println!("refined '{name}' with {pred}");
         return Ok(true);
     }
 
