@@ -43,8 +43,8 @@ All phases passed [CI run 46929609758](https://github.com/sguzman/typr/actions/r
 
 ## M6 checkpoint
 
-Phases 1–3 verified by [CI run 46936060280](https://github.com/sguzman/typr/actions/runs/46936060280) on 64b02dcc2780ceff9dea19c3119e4a73524c7085. All four worked research scripts passed binary-level replay. Earlier failures superseded.
+Phases 1–3 verified by CI 46936060280 on 64b02dcc2780ceff9dea19c3119e4a73524c7085. Phase 4 source candidate 0.2.0-rc.1 verified by [CI run 46937153921](https://github.com/sguzman/typr/actions/runs/46937153921) on 5c7adab2993192f344bfcbaf80706874bf8481bd. All Cargo/Nix checks, builds, formatting, Clippy and example replay passed. Earlier failures superseded.
 
-Phase 4 prepares version 0.2.0-rc.1 in Cargo manifest/lock and Nix package, release notes, and local QA checklist. Dependency pins unchanged. Exact candidate CI pending. A GitHub release/tag is not created by this commit; the candidate is a versioned source commit.
+**Human QA required.** Test the exact candidate commit above using the release checklist. No global installation necessary. Record build/version, example replay, interactive editing/history and error recovery. M6 remains open until local feedback is recorded. M7 not started. No GitHub release/tag created; versioned source candidate only.
 
-Next: verify exact candidate CI, then provide batched local QA instructions pinned to candidate SHA. M6 remains open until human QA feedback is recorded. M7 not started.
+This documentation checkpoint records evidence for the exact candidate, not a claim that future commits have passed CI.

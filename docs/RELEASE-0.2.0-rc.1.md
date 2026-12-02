@@ -1,6 +1,6 @@
 # Typr 0.2.0-rc.1
 
-Status: source release candidate, pending exact-commit CI and local interactive QA. Not a stable release.
+Status: source release candidate, automated CI verified on 5c7adab2993192f344bfcbaf80706874bf8481bd ([run 46937153921](https://github.com/sguzman/typr/actions/runs/46937153921)); local interactive QA pending. Not a stable release.
 
 ## Changes from the original prototype
 
