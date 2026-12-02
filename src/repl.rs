@@ -13,7 +13,7 @@ use crate::parser::{
     parse_expr, parse_expr_str, parse_op_str, parse_pred, parse_query_str, parse_sexp,
     parse_two_sexps, parse_ty_from_sexp,
 };
-use crate::query::{answer_query, equivalent, explain_query, normalize_expr};
+use crate::query::{answer_query, equivalent, explain_equivalence, explain_query, normalize_typed};
 use crate::template::Template;
 use crate::typecheck::{type_of_expr, validate_spec};
 
@@ -40,7 +40,9 @@ fn print_help() {
     println!(
         "  :eq <mode> <expr1> <expr2>           -- mode: syntactic|semantic|permutation|set|canonical"
     );
-    println!("  :normalize <expr-sexp>");
+    println!("  :explain-eq <mode> <expr1> <expr2>  -- equality answer and reason");
+    println!("  :normalize <expr-sexp>             -- typed sequence normal form");
+    println!("Types: Nat, Bool, (List A), (-> A B), (Prod A B), (Sum A B)");
     println!("  :eval <expr-sexp>");
     println!();
     println!("Expression forms:");
@@ -72,7 +74,7 @@ fn show_env(env: &Env) {
     let mut templates: Vec<_> = env.templates.iter().collect();
     templates.sort_by_key(|(name, _)| *name);
     for (name, template) in templates {
-        println!("  {name} {:?}", template.parameters());
+        println!("  {name} {template}");
     }
     println!("Functions:");
     if env.funcs.is_empty() && env.definitions.is_empty() {
@@ -433,6 +435,17 @@ pub fn handle_command(env: &mut Env, line: &str) -> Result<bool, String> {
         return Ok(true);
     }
 
+    if let Some(rest) = trimmed.strip_prefix(":explain-eq ") {
+        let (mode, lhs, rhs) = parse_eq_args(rest)?;
+        let explanation = explain_equivalence(env, mode, &lhs, &rhs)?;
+        match explanation.answer {
+            Some(value) => println!("eq[{mode}] {lhs} {rhs} => {value}"),
+            None => println!("eq[{mode}] {lhs} {rhs} => unknown"),
+        }
+        println!("reason: {:?}", explanation.reason);
+        return Ok(true);
+    }
+
     if let Some(rest) = trimmed.strip_prefix(":eq ") {
         let (mode, lhs, rhs) = parse_eq_args(rest)?;
         let answer = equivalent(env, mode, &lhs, &rhs)?;
@@ -445,8 +458,7 @@ pub fn handle_command(env: &mut Env, line: &str) -> Result<bool, String> {
 
     if let Some(rest) = trimmed.strip_prefix(":normalize ") {
         let expr = parse_expr_str(rest)?;
-        type_of_expr(env, &expr)?;
-        let normalized = normalize_expr(&expr);
+        let normalized = normalize_typed(env, &expr)?;
         println!("{}", normalized);
         return Ok(true);
     }

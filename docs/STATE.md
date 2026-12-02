@@ -43,8 +43,8 @@ All phases passed [CI run 46929609758](https://github.com/sguzman/typr/actions/r
 
 ## M6 checkpoint
 
-Design checkpoint passed CI 46933495600. Phase 1 implemented explicit script/file/stdin mode, shared seeded command handler, line-aware fail-fast diagnostics, quiet batch tracing on stderr, help/version flags and subprocess regressions. Interactive mode preserved. CI pending.
+Phase 1 verified by [CI run 46935157281](https://github.com/sguzman/typr/actions/runs/46935157281) on 07a0b36c8345f676d764b567f3151e4fe184f519. Earlier formatting failure superseded.
 
-Next: inspect CI, repair if needed, then phase 2 diagnostics and equality explanations. Human action: none until batched QA.
+Phase 2 implemented structured equality reasons, :explain-eq, typed :normalize, complete template display, help updates and explicit bounded named path resolution (1024 visited nodes, 64 active names). Existing equivalent API delegates to explanation. Regressions cover reason categories and transactional identity-only expansion rejection. No new mathematical laws. CI pending.
 
-Phase 1 CI run 46934609305 passed Cargo tests/build and Nix check/build, including binary-level script regressions. Rustfmt reported one discrepancy in script_cli.rs; exact correction applied. Clippy skipped on failed run and full verification pending on repair commit. No functional changes.
+Next: inspect CI and repair if necessary, then executable worked research sessions and documentation. Human action: none until batched QA.

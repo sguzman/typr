@@ -66,13 +66,22 @@ pub enum Definition {
     Compose(Name, Name),
 }
 
-/// Resolve live references with cycle detection on the active recursion path.
+/// Maximum expanded nodes (including identities) and active named path depth.
+pub const MAX_PATH_NODES: usize = 1024;
+pub const MAX_PATH_DEPTH: usize = 64;
+
+/// Resolve live references with cycle detection and bounded expansion.
 pub fn resolve(env: &crate::env::Env, name: &str) -> Result<TypedPath, String> {
     fn visit(
         env: &crate::env::Env,
         name: &str,
         active: &mut std::collections::HashSet<String>,
+        remaining: &mut usize,
     ) -> Result<TypedPath, String> {
+        if active.len() >= MAX_PATH_DEPTH || *remaining == 0 {
+            return Err(format!("path expansion limit exceeded at '{name}'"));
+        }
+        *remaining -= 1;
         if !active.insert(name.to_string()) {
             return Err(format!("cyclic function definition involving '{name}'"));
         }
@@ -88,8 +97,8 @@ pub fn resolve(env: &crate::env::Env, name: &str) -> Result<TypedPath, String> {
             }
             (None, Some(Definition::Identity(ty))) => Ok(TypedPath::identity(ty.clone())),
             (None, Some(Definition::Compose(first, second))) => {
-                let lhs = visit(env, first, active)?;
-                let rhs = visit(env, second, active)?;
+                let lhs = visit(env, first, active, remaining)?;
+                let rhs = visit(env, second, active, remaining)?;
                 lhs.then(rhs)
             }
             (None, None) => Err(format!("unknown function '{name}'")),
@@ -97,5 +106,11 @@ pub fn resolve(env: &crate::env::Env, name: &str) -> Result<TypedPath, String> {
         active.remove(name);
         result
     }
-    visit(env, name, &mut std::collections::HashSet::new())
+    let mut remaining = MAX_PATH_NODES;
+    visit(
+        env,
+        name,
+        &mut std::collections::HashSet::new(),
+        &mut remaining,
+    )
 }

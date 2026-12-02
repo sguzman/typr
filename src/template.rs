@@ -86,3 +86,15 @@ impl Template {
         Ok(FuncSpec::new(input, output))
     }
 }
+
+impl std::fmt::Display for Template {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "({}) {} -> {}",
+            self.parameters.join(" "),
+            self.input,
+            self.output
+        )
+    }
+}

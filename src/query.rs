@@ -320,55 +320,82 @@ fn relation_key(mode: EqMode, expr: &Expr) -> Expr {
     }
 }
 
-pub fn equivalent(env: &Env, mode: EqMode, lhs: &Expr, rhs: &Expr) -> Result<Option<bool>, String> {
-    trace!(?mode, ?lhs, ?rhs, "equivalent start");
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum EqualityReason {
+    TypeMismatch,
+    Syntax,
+    SequenceNormalForm,
+    RelationKey,
+    Emptiness,
+    Concrete { left: usize, right: usize },
+    UnsupportedCarrier,
+    MissingBody,
+    ResourceLimited(String),
+}
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct EqualityExplanation {
+    pub answer: Option<bool>,
+    pub reason: EqualityReason,
+}
+
+pub fn equivalent(env: &Env, mode: EqMode, lhs: &Expr, rhs: &Expr) -> Result<Option<bool>, String> {
+    Ok(explain_equivalence(env, mode, lhs, rhs)?.answer)
+}
+
+pub fn explain_equivalence(
+    env: &Env,
+    mode: EqMode,
+    lhs: &Expr,
+    rhs: &Expr,
+) -> Result<EqualityExplanation, String> {
+    trace!(?mode, ?lhs, ?rhs, "equivalent start");
+    let result = |answer, reason| Ok(EqualityExplanation { answer, reason });
     let lhs_ty = type_of_expr(env, lhs)?;
     let rhs_ty = type_of_expr(env, rhs)?;
     if lhs_ty != rhs_ty {
-        debug!(lhs_ty = %lhs_ty, rhs_ty = %rhs_ty, "equivalence failed on type mismatch");
-        return Ok(Some(false));
+        return result(Some(false), EqualityReason::TypeMismatch);
     }
-
     if mode == EqMode::Syntactic {
-        return Ok(Some(lhs == rhs));
+        return result(Some(lhs == rhs), EqualityReason::Syntax);
     }
-
     let lhs_normal = normalize_typed(env, lhs)?;
     let rhs_normal = normalize_typed(env, rhs)?;
     if lhs_normal == rhs_normal {
-        return Ok(Some(true));
+        return result(Some(true), EqualityReason::SequenceNormalForm);
     }
     if matches!(mode, EqMode::Permutation | EqMode::Set | EqMode::Canonical)
         && relation_key(mode, &lhs_normal) == relation_key(mode, &rhs_normal)
     {
-        return Ok(Some(true));
+        return result(Some(true), EqualityReason::RelationKey);
     }
-
     let lhs_nonempty = facts_of_expr(env, lhs)?.nonempty;
     let rhs_nonempty = facts_of_expr(env, rhs)?.nonempty;
     match (lhs_nonempty, rhs_nonempty) {
-        (Tri::False, Tri::False) => return Ok(Some(true)),
-        (Tri::True, Tri::False) | (Tri::False, Tri::True) => return Ok(Some(false)),
+        (Tri::False, Tri::False) => return result(Some(true), EqualityReason::Emptiness),
+        (Tri::True, Tri::False) | (Tri::False, Tri::True) => {
+            return result(Some(false), EqualityReason::Emptiness);
+        }
         _ => {}
     }
-
     if lhs_ty != Ty::List(Box::new(Ty::Nat)) {
-        return Ok(None);
+        return result(None, EqualityReason::UnsupportedCarrier);
     }
-
     let lhs_values = eval_expr(env, lhs)?;
     let rhs_values = eval_expr(env, rhs)?;
-
-    let answer = match (lhs_values, rhs_values) {
-        (EvalResult::Value(lhs), EvalResult::Value(rhs)) => {
-            Some(eval_equivalence_on_values(mode, &lhs, &rhs))
+    match (lhs_values, rhs_values) {
+        (EvalResult::Value(lhs), EvalResult::Value(rhs)) => result(
+            Some(eval_equivalence_on_values(mode, &lhs, &rhs)),
+            EqualityReason::Concrete {
+                left: lhs.len(),
+                right: rhs.len(),
+            },
+        ),
+        (EvalResult::ResourceLimited(reason), _) | (_, EvalResult::ResourceLimited(reason)) => {
+            result(None, EqualityReason::ResourceLimited(reason))
         }
-        _ => None,
-    };
-
-    debug!(?mode, ?answer, "equivalent result");
-    Ok(answer)
+        _ => result(None, EqualityReason::MissingBody),
+    }
 }
 
 #[cfg(test)]
