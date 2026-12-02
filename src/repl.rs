@@ -479,6 +479,22 @@ pub fn handle_command(env: &mut Env, line: &str) -> Result<bool, String> {
     Err("unknown command (try :help)".to_string())
 }
 
+/// Execute one command per line in a fresh, seeded environment.
+pub fn run_script(reader: impl io::BufRead, source: &str) -> Result<(), String> {
+    let mut env = Env::default();
+    seed_builtins(&mut env);
+    for (index, line) in reader.lines().enumerate() {
+        let number = index + 1;
+        let line = line.map_err(|err| format!("{source}:{number}: {err}"))?;
+        match handle_command(&mut env, &line) {
+            Ok(true) => {}
+            Ok(false) => break,
+            Err(err) => return Err(format!("{source}:{number}: {err}")),
+        }
+    }
+    Ok(())
+}
+
 pub fn run_repl() -> Result<(), String> {
     let mut env = Env::default();
     seed_builtins(&mut env);
