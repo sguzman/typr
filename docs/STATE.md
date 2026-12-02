@@ -25,10 +25,10 @@ Limitations: bounded concrete evaluator, conservative assumption checking, no co
 
 ## M2 checkpoint
 
-Phases 1 and 2 verified by CI, most recently [run 46906417991](https://github.com/sguzman/typr/actions/runs/46906417991) on 2c71f7d53935cce827356a4a9796ed8ddefc3b7d.
+Phases 1 and 2 passed CI run 46906417991. Phase 3 implementation 896f4e7bda322035a4d463c02107638579fd1d4f is undergoing CI [run 46906944984](https://github.com/sguzman/typr/actions/runs/46906944984) at this checkpoint.
 
-Phase 3 implemented: map typing resolves named paths; evaluation executes available Nat arithmetic bodies in order or stays unknown; typed identities preserve input facts; structural reasoning transfers parity, order and injectivity across each primitive, including parity-preserving/flipping arithmetic after opaque assumptions. Added path_props and derived :show output, tests for concrete/opaque/heterogeneous pipelines and live updates. CI pending. Generic concrete values remain unsupported.
+Phase 4 adds end-to-end regression coverage for associative paths, left/right identity with opaque and concrete functions, resource limits and overflow, and invalid direct mutations at map boundaries. Updated signature-algebra documentation. No runtime changes in this phase. All M2 implementation phases are present; final CI and closure audit remain outstanding.
 
-Next: inspect CI and fix any issues; add end-to-end associativity/identity, dependency mutation and resource-limit regression coverage, audit derived-property soundness, then close M2 after CI. No M3 work yet.
+Next: inspect CI for both phase 3 and phase 4, fix failures, audit derived properties, record verified closure only when acceptance is satisfied. No M3 work yet.
 
 Human action: none.

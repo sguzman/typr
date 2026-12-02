@@ -4,7 +4,7 @@
 
 A function expression is a named reference, typed identity, or ordered composition. For f:A->B and g:B->C, (comp f g) denotes g after f, of type A->C. Composition is rejected unless the intermediate types are exactly equal. (id T) denotes the actual identity on T, not merely an opaque endomorphism. This distinction matters even for nonnumeric carriers.
 
-Proposed REPL syntax: :compose h f g (name an ordered composition), :identity i (List Nat) (name a typed identity), and :signature h (inspect the signature). Existing map syntax remains unchanged. Longer pipelines can be built by repeated composition.
+Implemented REPL syntax: :compose h f g (name an ordered composition), :identity i (List Nat) (name a typed identity), and :signature h (inspect the signature). Existing map syntax remains unchanged. Longer pipelines can be built by repeated composition.
 
 ## Binding
 
@@ -18,7 +18,7 @@ Injectivity propagates if every component is injective. Monotonicity propagates 
 
 ## Execution phases
 
-1. Add a typed path representation and resolver, with identity, mismatch, unknown-name, associativity tests (this phase).
+1. Add a typed path representation and resolver, with identity, mismatch, unknown-name, associativity tests.
 2. Integrate named definitions, live binding and transactional REPL commands; reject invalid dependency changes.
 3. Integrate map typing, structural facts and concrete evaluation, including missing bodies and generic typed identities.
 4. Add law and end-to-end regression tests, update language reference, verify CI and close M2.
