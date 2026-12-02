@@ -24,3 +24,18 @@ Higher-order signatures can use Arrow in input/output recursively, including pro
 The above scope realizes the original signature-first direction without claiming a fully expressive programming language. Product/sum and explicit template syntax are implementation choices within M5; further categorical interpretation belongs to M7.
 
 Phase 2 syntax: `:template name ($A $B) input output` and `:instantiate fresh name ground-type ...`. Template parameters are distinct `$`-prefixed atoms (ASCII alphanumeric/underscore suffix); constructor positions cannot be substituted. Templates are immutable in a separate namespace and instantiated functions are fresh ordinary declarations. Unused parameters are allowed but must still receive arguments. This is explicit signature substitution, not a polymorphic function implementation.
+
+## Higher-order integration
+
+Function-space carriers are interpreted extensionally as total functions. A primitive may accept or return them without a body. The existing typed path and pointwise map laws apply unchanged; injectivity transfers conditionally on declared premises and finite cardinality validation. For example:
+
+```text
+:template lift ($A $B) $A (-> $A $B)
+:instantiate lift_nat lift Nat Bool
+:fn inspect (-> Nat Bool) Nat
+:refine inspect even
+:compose h lift_nat inspect
+:query (all even (map h (range 0 100001)))
+```
+
+The final query is structurally true under the declared refinement; no function-valued data are materialized. Numeric evaluation of a nonempty pipeline with opaque steps remains unknown. A nonnumeric final carrier is rejected by the numeric evaluator, while generic uniqueness and equality remain available symbolically. Same-signature primitive redeclaration resets assumptions; dependent paths observe the change live. Higher-order signatures do not introduce application terms or lambda abstraction.

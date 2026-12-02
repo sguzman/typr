@@ -39,8 +39,8 @@ All phases passed [CI run 46924189639](https://github.com/sguzman/typr/actions/r
 
 ## M5 checkpoint
 
-Phase 1 verified by CI [46925117168](https://github.com/sguzman/typr/actions/runs/46925117168) on 41546b29a7471905010b0a88f60ebffb755dcf1f. Phase 2 implements explicit signature templates with separate syntax, validated ground substitution, independent fresh primitive instances, transactional registration/instantiation, REPL commands and regressions. No implicit polymorphism or shared implementation. CI pending.
+Phases 1–2 verified by CI [46926665742](https://github.com/sguzman/typr/actions/runs/46926665742) on 4fa70ecc7a3226e14e3d5dc62a58ef65ffedf3fb; formatting-only failure superseded.
 
-Next: inspect CI, correct failures, then higher-order interface integration and composite-carrier boundary regressions. Final finite-cardinality differential audit remains phase 4. Human action: none.
+Phase 3 audits existing generic reasoning paths and adds higher-order integration regressions: template instantiation, function-valued intermediate carriers, sum outputs, opaque composition, live injectivity provenance/reset, numeric refinement after higher-order steps, finite carrier rejection and evaluation boundaries. No new runtime constructs are needed for these supported laws. Documented worked pipeline and limits. CI pending.
 
-Phase 2 CI run 46926207630 passed Cargo tests/build and Nix check/build; rustfmt reported one formatting discrepancy in template parameter validation. Exact correction applied; Clippy skipped on failed run and full verification pending on repair commit.
+Next: inspect CI, repair if needed, then independent finite-cardinality differential checks and final end-to-end audit. Human action: none.
