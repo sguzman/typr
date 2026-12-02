@@ -100,18 +100,53 @@ fn s4_empty_map_and_max_endpoint() {
         .insert("opaque".into(), FuncSpec::new(Ty::Nat, Ty::Nat));
     assert_eq!(
         eval_expr(&env, &parse_expr_str("(map opaque (range 2 1))").unwrap()).unwrap(),
-        EvalResult::Unknown
+        EvalResult::Value(vec![])
     );
     let max = parse_expr_str("(range 9223372036854775807 9223372036854775807)").unwrap();
-    assert!(eval_expr(&env, &max).is_err());
+    assert_eq!(
+        eval_expr(&env, &max).unwrap(),
+        EvalResult::Value(vec![i64::MAX])
+    );
+    for pred in ["sorted", "unique", "canonical"] {
+        let source = format!("(is {pred} (map opaque (range 2 1)))");
+        assert_eq!(query(&env, &source).unwrap(), Some(true));
+    }
+    assert_eq!(
+        query(&env, "(all odd (map opaque (range 2 1)))").unwrap(),
+        Some(true)
+    );
+    assert_eq!(
+        query(&env, "(any odd (map opaque (range 2 1)))").unwrap(),
+        Some(false)
+    );
 }
 
 #[test]
-fn s5_symbolic_uncertainty_becomes_resource_error() {
+fn s5_symbolic_uncertainty_survives_resource_limit() {
     let mut env = env();
     env.funcs
         .insert("opaque".into(), FuncSpec::new(Ty::Nat, Ty::Nat));
-    assert!(query(&env, "(any even (map opaque (range 1 100001)))").is_err());
+    assert_eq!(
+        query(&env, "(any even (map opaque (range 1 100001)))").unwrap(),
+        None
+    );
+    let huge = parse_expr_str("(range 0 9223372036854775807)").unwrap();
+    assert!(matches!(
+        eval_expr(&env, &huge).unwrap(),
+        EvalResult::ResourceLimited(_)
+    ));
+    let wrapped = parse_expr_str("(canon (range 1 100001))").unwrap();
+    assert!(matches!(
+        eval_expr(&env, &wrapped).unwrap(),
+        EvalResult::ResourceLimited(_)
+    ));
+    assert_eq!(
+        query(&env, "(all even (map double (range 1 100001)))").unwrap(),
+        Some(true)
+    );
+    let overflow =
+        parse_expr_str("(map add1 (range 9223372036854775807 9223372036854775807))").unwrap();
+    assert!(eval_expr(&env, &overflow).is_err());
 }
 
 #[test]

@@ -30,14 +30,11 @@ pub fn validate_spec(spec: &FuncSpec) -> Result<(), String> {
     if (even || odd) && spec.output != Ty::Nat {
         return Err("parity assumptions require Nat output".to_string());
     }
-    if spec.props.contains(&FuncProp::Monotone)
-        && (spec.input != Ty::Nat || spec.output != Ty::Nat)
+    if spec.props.contains(&FuncProp::Monotone) && (spec.input != Ty::Nat || spec.output != Ty::Nat)
     {
         return Err("monotonicity currently requires Nat -> Nat".to_string());
     }
-    if spec.props.contains(&FuncProp::Injective)
-        && spec.input == Ty::Nat
-        && spec.output == Ty::Bool
+    if spec.props.contains(&FuncProp::Injective) && spec.input == Ty::Nat && spec.output == Ty::Bool
     {
         return Err("Nat cannot inject into Bool".to_string());
     }

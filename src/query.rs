@@ -116,6 +116,10 @@ pub fn answer_query(env: &Env, query: &Query) -> Result<Option<bool>, String> {
     let fallback = match eval_expr(env, expr)? {
         EvalResult::Value(values) => Some(eval_query_on_values(query, &values)),
         EvalResult::Unknown => None,
+        EvalResult::ResourceLimited(reason) => {
+            debug!(%reason, "query fallback resource limited");
+            None
+        }
     };
 
     debug!(?query, ?fallback, "answer_query fallback result");

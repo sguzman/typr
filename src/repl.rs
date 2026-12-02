@@ -322,6 +322,7 @@ pub fn handle_command(env: &mut Env, line: &str) -> Result<bool, String> {
         match eval_expr(env, &expr)? {
             EvalResult::Value(values) => println!("{:?}", values),
             EvalResult::Unknown => println!("unknown"),
+            EvalResult::ResourceLimited(reason) => println!("resource limited: {reason}"),
         }
         return Ok(true);
     }

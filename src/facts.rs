@@ -73,6 +73,7 @@ impl CollectionFacts {
 pub enum EvalResult<T> {
     Value(T),
     Unknown,
+    ResourceLimited(String),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -245,37 +246,31 @@ pub fn eval_expr(env: &Env, expr: &Expr) -> Result<EvalResult<Vec<i64>>, String>
 
     let ty = type_of_expr(env, expr)?;
     require_nat_list(&ty)?;
+    if facts_of_expr(env, expr)?.nonempty == Tri::False {
+        return Ok(EvalResult::Value(Vec::new()));
+    }
 
     let value = match expr {
         Expr::Range(start, end) => {
             if start > end {
                 EvalResult::Value(Vec::new())
             } else {
-                let len = end
-                    .checked_sub(*start)
-                    .and_then(|delta| delta.checked_add(1))
-                    .ok_or_else(|| "range size overflow".to_string())?;
-                if len > MAX_EVAL_RANGE {
-                    return Err(format!(
+                let len = i128::from(*end) - i128::from(*start) + 1;
+                if len > i128::from(MAX_EVAL_RANGE) {
+                    return Ok(EvalResult::ResourceLimited(format!(
                         "range [{start}, {end}] is too large to evaluate (max {MAX_EVAL_RANGE} elements)"
-                    ));
+                    )));
                 }
-
-                let mut out = Vec::with_capacity(len as usize);
-                let mut cur = *start;
-                while cur <= *end {
-                    out.push(cur);
-                    cur = cur
-                        .checked_add(1)
-                        .ok_or_else(|| "range stepping overflow".to_string())?;
-                }
-                EvalResult::Value(out)
+                EvalResult::Value((*start..=*end).collect())
             }
         }
         Expr::Map(function, inner) => {
             let inner_values = match eval_expr(env, inner)? {
                 EvalResult::Value(v) => v,
                 EvalResult::Unknown => return Ok(EvalResult::Unknown),
+                EvalResult::ResourceLimited(reason) => {
+                    return Ok(EvalResult::ResourceLimited(reason));
+                }
             };
 
             let spec = env
@@ -305,14 +300,17 @@ pub fn eval_expr(env: &Env, expr: &Expr) -> Result<EvalResult<Vec<i64>>, String>
                 EvalResult::Value(values)
             }
             EvalResult::Unknown => EvalResult::Unknown,
+            EvalResult::ResourceLimited(reason) => EvalResult::ResourceLimited(reason),
         },
         Expr::Unique(inner) => match eval_expr(env, inner)? {
             EvalResult::Value(values) => EvalResult::Value(dedup_preserve_order(&values)),
             EvalResult::Unknown => EvalResult::Unknown,
+            EvalResult::ResourceLimited(reason) => EvalResult::ResourceLimited(reason),
         },
         Expr::Canon(inner) => match eval_expr(env, inner)? {
             EvalResult::Value(values) => EvalResult::Value(canonicalize(&values)),
             EvalResult::Unknown => EvalResult::Unknown,
+            EvalResult::ResourceLimited(reason) => EvalResult::ResourceLimited(reason),
         },
     };
 
@@ -380,6 +378,8 @@ pub fn facts_of_expr(env: &Env, expr: &Expr) -> Result<CollectionFacts, String> 
             if facts.nonempty == Tri::False {
                 facts.all_even = Tri::True;
                 facts.all_odd = Tri::True;
+                facts.sorted = Tri::True;
+                facts.unique = Tri::True;
             } else {
                 if produces_even {
                     facts.all_even = Tri::True;
