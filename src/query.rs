@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, HashSet};
 
 use tracing::{debug, trace};
 
-use crate::ast::{CollectionPred, EqMode, Expr, ParitySet, Pred, Query, Ty};
+use crate::ast::{CollectionPred, EqMode, Expr, FuncProp, ParitySet, Pred, Query, Ty};
 use crate::env::Env;
 use crate::facts::{EvalResult, Tri, eval_expr, facts_of_expr};
 use crate::typecheck::{require_nat_list, type_of_expr};
@@ -88,7 +88,69 @@ fn eval_query_on_values(query: &Query, values: &[i64]) -> bool {
     }
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Reason {
+    Logical(ParitySet),
+    Structural,
+    Concrete { elements: usize },
+    MissingBody,
+    UnsupportedCarrier,
+    ResourceLimited(String),
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Dependency {
+    pub name: String,
+    pub explicit_properties: Vec<FuncProp>,
+    pub has_body: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Explanation {
+    pub answer: Option<bool>,
+    pub reason: Reason,
+    /// Conservative inventory, not a minimal proof or exact premise trace.
+    pub dependencies: Vec<Dependency>,
+}
+
+fn dependencies(env: &Env, expr: &Expr) -> Result<Vec<Dependency>, String> {
+    fn collect(
+        env: &Env,
+        expr: &Expr,
+        names: &mut BTreeMap<String, Dependency>,
+    ) -> Result<(), String> {
+        match expr {
+            Expr::Range(_, _) => {}
+            Expr::Map(name, inner) => {
+                collect(env, inner, names)?;
+                for step in env.resolve(name)?.steps() {
+                    let spec = &env.funcs[step];
+                    names.insert(
+                        step.clone(),
+                        Dependency {
+                            name: step.clone(),
+                            explicit_properties: spec.props.iter().cloned().collect(),
+                            has_body: spec.body.is_some(),
+                        },
+                    );
+                }
+            }
+            Expr::Sort(inner) | Expr::Unique(inner) | Expr::Canon(inner) => {
+                collect(env, inner, names)?;
+            }
+        }
+        Ok(())
+    }
+    let mut names = BTreeMap::new();
+    collect(env, expr, &mut names)?;
+    Ok(names.into_values().collect())
+}
+
 pub fn answer_query(env: &Env, query: &Query) -> Result<Option<bool>, String> {
+    Ok(explain_query(env, query)?.answer)
+}
+
+pub fn explain_query(env: &Env, query: &Query) -> Result<Explanation, String> {
     trace!(?query, "answer_query start");
 
     let expr = match query {
@@ -101,6 +163,7 @@ pub fn answer_query(env: &Env, query: &Query) -> Result<Option<bool>, String> {
         require_nat_list(&ty)?;
     }
     let facts = facts_of_expr(env, expr)?;
+    let dependencies = dependencies(env, expr)?;
 
     let structural = match query {
         Query::Any(pred, _) => any_from_facts(pred, facts.nonempty, facts.all_even, facts.all_odd),
@@ -118,24 +181,45 @@ pub fn answer_query(env: &Env, query: &Query) -> Result<Option<bool>, String> {
             ?structural,
             "answer_query resolved from structural facts"
         );
-        return Ok(structural);
+        let reason = match query {
+            Query::Any(pred, _) | Query::All(pred, _) => match pred.parity_set() {
+                set @ (ParitySet::Empty | ParitySet::Full) => Reason::Logical(set),
+                _ => Reason::Structural,
+            },
+            Query::Is(_, _) => Reason::Structural,
+        };
+        return Ok(Explanation {
+            answer: structural,
+            reason,
+            dependencies,
+        });
     }
 
     if ty != Ty::List(Box::new(Ty::Nat)) {
-        return Ok(None);
+        return Ok(Explanation {
+            answer: None,
+            reason: Reason::UnsupportedCarrier,
+            dependencies,
+        });
     }
 
-    let fallback = match eval_expr(env, expr)? {
-        EvalResult::Value(values) => Some(eval_query_on_values(query, &values)),
-        EvalResult::Unknown => None,
-        EvalResult::ResourceLimited(reason) => {
-            debug!(%reason, "query fallback resource limited");
-            None
-        }
+    let (answer, reason) = match eval_expr(env, expr)? {
+        EvalResult::Value(values) => (
+            Some(eval_query_on_values(query, &values)),
+            Reason::Concrete {
+                elements: values.len(),
+            },
+        ),
+        EvalResult::Unknown => (None, Reason::MissingBody),
+        EvalResult::ResourceLimited(reason) => (None, Reason::ResourceLimited(reason)),
     };
 
-    debug!(?query, ?fallback, "answer_query fallback result");
-    Ok(fallback)
+    debug!(?query, ?answer, ?reason, "answer_query fallback result");
+    Ok(Explanation {
+        answer,
+        reason,
+        dependencies,
+    })
 }
 
 fn bag(values: &[i64]) -> BTreeMap<i64, usize> {

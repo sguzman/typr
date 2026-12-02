@@ -13,7 +13,7 @@ use crate::parser::{
     parse_expr, parse_expr_str, parse_op_str, parse_pred, parse_query_str, parse_sexp,
     parse_two_sexps, parse_ty_from_sexp,
 };
-use crate::query::{answer_query, equivalent, normalize_expr};
+use crate::query::{answer_query, equivalent, explain_query, normalize_expr};
 use crate::typecheck::{type_of_expr, validate_spec};
 
 fn print_help() {
@@ -33,6 +33,7 @@ fn print_help() {
     println!("  :refine <name> <pred>               -- universal output refinement");
     println!("  :type <expr-sexp>");
     println!("  :query <query-sexp>");
+    println!("  :explain <query-sexp>               -- answer and reasoning provenance");
     println!(
         "  :eq <mode> <expr1> <expr2>           -- mode: syntactic|semantic|permutation|set|canonical"
     );
@@ -362,6 +363,21 @@ pub fn handle_command(env: &mut Env, line: &str) -> Result<bool, String> {
         let expr = parse_expr_str(rest)?;
         let ty = type_of_expr(env, &expr)?;
         println!("{} : {}", expr, ty);
+        return Ok(true);
+    }
+
+    if let Some(rest) = trimmed.strip_prefix(":explain ") {
+        let query = parse_query_str(rest)?;
+        let explanation = explain_query(env, &query)?;
+        print_query_answer(&query, explanation.answer);
+        println!("reason: {:?}", explanation.reason);
+        println!("dependency inventory (not a minimal proof):");
+        for dep in explanation.dependencies {
+            println!(
+                "  {}: explicit={:?}, body={}",
+                dep.name, dep.explicit_properties, dep.has_body
+            );
+        }
         return Ok(true);
     }
 

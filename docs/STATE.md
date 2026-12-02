@@ -38,3 +38,5 @@ Phase 2 implemented: Env::refine and :refine accept typed universal output const
 Next: verify CI, then implement structured explanations distinguishing structural/logical/concrete answers and unknown causes with clearly labeled dependency inventory, preserving answer_query API. No M4 work yet.
 
 Human action: none.
+
+Phase 3 implemented: structured Explanation and Reason, conservative sorted primitive dependency inventory, :explain command, existing answer_query wrapper preserved, tests for logical/structural/concrete and missing-body/carrier/resource unknowns. Phase 2 CI was running at inspection (46910237377); this commit unverified. Next inspect both runs, fix failures, audit provenance and run phase 4 end-to-end regressions before closure.

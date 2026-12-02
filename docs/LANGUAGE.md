@@ -32,3 +32,5 @@ Named algebra commands: `:compose h f g` defines g after f; `:identity i (List N
 Element predicates accept recursive `(not P)` and `(and P Q)` over Nat, including in `all` and `any`. The parity-only fragment normalizes exactly to empty, even, odd or full subsets; tautologies and contradictions retain correct quantifier vacuity even for opaque functions. Nonnumeric parity queries remain type errors.
 
 `:refine f (and even (not odd))` constrains every output of a primitive with Nat output. It normalizes to the existing parity properties, rejects empty or conflicting constraints and incompatible bodies transactionally, and leaves tautological constraints as no-ops. Derived names cannot be annotated directly; live compositions observe refinements of their primitives.
+
+`:explain <query>` reports the answer and logical, structural or concrete reasoning category, or a reason for unknown. Its dependency inventory lists referenced primitives, explicit properties and body availability; it is conservative, not a minimal proof trace. Errors remain distinct from unknown.
