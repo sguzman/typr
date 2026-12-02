@@ -3,7 +3,7 @@
 Bootstrap date: 2026-12-01 (local time).
 Original baseline: 42a37743eac7d72ca6a6da4885ca635863082edb.
 Verified bootstrap implementation: 9b86f00a52464887c35b7a7faa91e5b97b234a5c.
-Current campaign: M5, expressive type calculus (in progress).
+Current campaign: M6, interactive research experience (design checkpoint).
 
 ## B0 — verified and complete
 
@@ -37,10 +37,10 @@ All phases passed [CI run 46918379040](https://github.com/sguzman/typr/actions/r
 
 All phases passed [CI run 46924189639](https://github.com/sguzman/typr/actions/runs/46924189639) on 9eedfa95e323f5de76a8dfcb706e0bc82da02462. Verified 51,440 equality comparisons, 756 collection-query comparisons, 216 normalization cases, opaque pipeline equivalence, typed identities, constructor laws, contextual multiset/support laws, and resource/overflow boundaries. Previous formatting-only failure superseded. Informal rewrite audit in COLLECTION-REASONING.md; not a formal soundness theorem. Equality diagnostics remain less granular than query provenance; path expansion budget remains outstanding.
 
-## M5 checkpoint
+## M5 — verified and complete
 
-Phases 1–3 verified by [CI run 46928488184](https://github.com/sguzman/typr/actions/runs/46928488184) on 89dcfca4adb7e56f2b061cfa797ea418ba1ba546. Earlier formatting-only failures superseded.
+All phases passed [CI run 46929609758](https://github.com/sguzman/typr/actions/runs/46929609758) on 0c3373ce44058735d06df58454662a4bdbd6c665. Product/sum carriers, explicit signature templates, higher-order interfaces, live symbolic reasoning, parser round trips, 52 enumerated finite carrier cases and 2,704 injection decisions verified. Earlier formatting failures superseded. No generic evaluator, implicit polymorphism, complete infinite-cardinality comparisons or formal soundness proof.
 
-Phase 4 adds independent finite carrier enumeration for 52 type cases and 2,704 ordered injection decisions, round trips, exact/lower-bound checks and overflow/infinite carrier regressions. Final audit documents all-carriers-inhabited invariant, conservative cardinality rejection and explicit template semantics. No runtime changes. Final CI pending.
+## M6 checkpoint
 
-Next: inspect CI, repair if needed, close M5 only after passing, then M6 scriptable interactive experience and human QA. Human action: none.
+Design recorded in [INTERACTIVE-EXPERIENCE.md](INTERACTIVE-EXPERIENCE.md). Next implement script/file and stdin execution with line-aware fail-fast errors, deterministic stdout and separate diagnostics; preserve interactive REPL. Then diagnostics, worked examples, reproducible release candidate and batched human QA. No runtime changes yet. Human action: none until QA package is ready.
