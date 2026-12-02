@@ -3,7 +3,7 @@
 Bootstrap date: 2026-12-01 (local time).
 Original baseline: 42a37743eac7d72ca6a6da4885ca635863082edb.
 Verified bootstrap implementation: 9b86f00a52464887c35b7a7faa91e5b97b234a5c.
-Current campaign: M6, interactive research experience (in progress).
+Current campaign: M7, theory and publication (next campaign).
 
 ## B0 — verified and complete
 
@@ -41,14 +41,8 @@ All phases passed [CI run 46924189639](https://github.com/sguzman/typr/actions/r
 
 All phases passed [CI run 46929609758](https://github.com/sguzman/typr/actions/runs/46929609758) on 0c3373ce44058735d06df58454662a4bdbd6c665. Product/sum carriers, explicit signature templates, higher-order interfaces, live symbolic reasoning, parser round trips, 52 enumerated finite carrier cases and 2,704 injection decisions verified. Earlier formatting failures superseded. No generic evaluator, implicit polymorphism, complete infinite-cardinality comparisons or formal soundness proof.
 
-## M6 checkpoint
+## M6 — verified and complete
 
-Phases 1–3 verified by CI 46936060280 on 64b02dcc2780ceff9dea19c3119e4a73524c7085. Phase 4 source candidate 0.2.0-rc.1 verified by [CI run 46937153921](https://github.com/sguzman/typr/actions/runs/46937153921) on 5c7adab2993192f344bfcbaf80706874bf8481bd. All Cargo/Nix checks, builds, formatting, Clippy and example replay passed. Earlier failures superseded.
+Phases 1–3 passed CI 46936060280. Source candidate 0.2.0-rc.1 passed CI 46937153921. Local QA reproduced multiline paste failure; fix 6086abe4d964357e4e3971e93065ca5e7ba9670d passed [CI 46941971908](https://github.com/sguzman/typr/actions/runs/46941971908). User logs confirm local Nix build, regression suite, four worked examples, pasted command ordering, state preservation, correct results and recovery after an invalid command. Subsequent screenshot confirms previous :signature f command recalled after restart. Local acceptance complete for the requested interactive workflow. No separate comprehensive terminal keybinding or platform compatibility audit claimed. Versioned source candidate only; no GitHub tag or release created.
 
-**Human QA required.** Test the exact candidate commit above using the release checklist. No global installation necessary. Record build/version, example replay, interactive editing/history and error recovery. M6 remains open until local feedback is recorded. M7 not started. No GitHub release/tag created; versioned source candidate only.
-
-This documentation checkpoint records evidence for the exact candidate, not a claim that future commits have passed CI.
-
-## Local acceptance feedback — 2026-12-02
-
-User supplied local logs: Nix build, exact version, all tests and four script replays passed. Interactive bracketed multiline paste reproduced a defect: the entire submitted buffer was forwarded as a single command, yielding unknown command. Persistent history and interactive error recovery not yet confirmed. Fix dispatches each physical line in sequence, records history per nonblank command, continues after interactive errors and stops immediately on quit. Added regression tests for CRLF, comments, blank lines, state, error recovery and quit. Batch fail-fast behavior unchanged. Fix CI and targeted local retest pending; M6 remains open.
+Next: M7 theory and publication, beginning with literature and correspondence audit, followed by selected formal laws and evidence-based writeup. Human action: none.

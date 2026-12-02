@@ -10,7 +10,7 @@ Status definitions: pending, in progress, implemented/unverified, verified. A mi
 | M3 (verified) | Refinement logic | Typed predicates, negation and conjunction with documented three-valued semantics; consistency checks and explanation/provenance. |
 | M4 (verified) | Collection reasoning | Verify equality relations, canonicalization, rewrites and symbolic query soundness with differential tests over small concrete domains. |
 | M5 (verified) | Expressive type calculus | Evaluate products/sums, parameterization and higher-order signatures; introduce only constructs with documented semantics and tests. |
-| M6 | Interactive research experience | Scriptable sessions, diagnostics, worked examples, reproducible releases, REPL human QA. |
+| M6 (verified) | Interactive research experience | Scriptable sessions, diagnostics, worked examples, reproducible releases, REPL human QA. |
 | M7 | Theory and publication | Survey relevant research including polynomial functors; identify actual correspondence and limitations; formalize selected laws where justified; publish evidence-based writeup. |
 
 B0 and M1 design boundary: the bootstrap records mathematical ambiguities rather than prematurely choosing new semantics. First iteration after B0 should reproduce the listed counterexamples and propose the minimal coherent numeric model before changing behavior.
