@@ -39,7 +39,9 @@ impl Template {
                 return Err("template parameters must start with '$'".to_string());
             };
             if variable.is_empty()
-                || !variable.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+                || !variable
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || c == '_')
             {
                 return Err(format!("invalid template parameter '{name}'"));
             }

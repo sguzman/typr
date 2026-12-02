@@ -42,3 +42,5 @@ All phases passed [CI run 46924189639](https://github.com/sguzman/typr/actions/r
 Phase 1 verified by CI [46925117168](https://github.com/sguzman/typr/actions/runs/46925117168) on 41546b29a7471905010b0a88f60ebffb755dcf1f. Phase 2 implements explicit signature templates with separate syntax, validated ground substitution, independent fresh primitive instances, transactional registration/instantiation, REPL commands and regressions. No implicit polymorphism or shared implementation. CI pending.
 
 Next: inspect CI, correct failures, then higher-order interface integration and composite-carrier boundary regressions. Final finite-cardinality differential audit remains phase 4. Human action: none.
+
+Phase 2 CI run 46926207630 passed Cargo tests/build and Nix check/build; rustfmt reported one formatting discrepancy in template parameter validation. Exact correction applied; Clippy skipped on failed run and full verification pending on repair commit.
