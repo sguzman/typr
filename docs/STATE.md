@@ -35,8 +35,8 @@ All phases passed [CI run 46918379040](https://github.com/sguzman/typr/actions/r
 
 ## M4 checkpoint
 
-Phases 1–2 verified by CI 46921831427 on 4666832701babb292b9961a7314baa307b8330e4. Baseline includes 32,000 equality comparisons and 108 constructor cases.
+Phases 1–3 verified by [CI run 46922135344](https://github.com/sguzman/typr/actions/runs/46922135344) on 6c5a2fb6ae24d94c2d94d843efcdc0b368f11506. Baseline includes 32,000 equality comparisons and 108 constructor cases.
 
-Phase 3 implemented relation-specific comparison keys after typed sequence normalization: permutation ignores sort, but preserves deduplication as a support-to-multiset constructor; set/canonical erase support-preserving constructors. Pointwise maps lift the respective relations. Keys are internal comparison representations, not typed executable rewrites. Added opaque heterogeneous mapping, noninjectivity and multiplicity counterexamples. CI pending.
+Phase 4 adds 19,440 equality comparisons, 756 collection-query comparisons and 108 typed normalization/idempotence cases across nested maps, identities, compositions, deduplication and sorting. Explicit boundary regressions distinguish mathematical equality from resource-limited/overflowing execution. Informal compositional rewrite audit recorded. No runtime changes; equality unknown reasons remain less detailed than query explanations; no dedicated path expansion budget. Final CI pending.
 
-Next: inspect CI, audit comparison-key soundness and evaluation resource/overflow semantics, add final differential regressions and close M4 after verification. Human action: none.
+Next: inspect CI, repair failures if necessary, record M4 verified closure only after passing. Then M5 expressive type calculus. Human action: none.

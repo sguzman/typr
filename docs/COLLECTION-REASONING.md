@@ -20,3 +20,9 @@ Map of typed identity equals its input; map g after map f equals map of the comp
 4. Differential tests for all modes and supported facts over small concrete domains; end-to-end opaque examples, documentation, CI and closure audit.
 
 No new carrier or general theorem prover in M4. Tests support confidence in a restricted implementation, not a universal formal soundness theorem.
+
+## Phase 4 audit
+
+The sequence normalizer expands validated named paths and applies only sequence-preserving constructor identities. Equality of its outputs implies equality under the same total function interpretation. Relation keys preserve the selected observational relation: sort is erased for multiset and support comparisons; deduplication and canonicalization are erased for support comparisons; for multiset comparisons they produce one occurrence per member of the input support. Pointwise maps respect sequence, multiset and support equality. No converse is inferred from unequal keys. Empty/nonempty mismatch distinguishes all nonsyntactic relations. This is an informal compositional justification, not a formal proof certificate.
+
+Mathematical equivalence is separate from bounded execution: reflexivity can prove equality even when evaluation would overflow or exceed its range budget. If symbolic rules cannot decide, concrete overflow remains an error and resource-limited evaluation yields unknown. The equality API does not yet expose structured unknown reasons as the query explanation API does. Path expansion still lacks a dedicated depth/size budget. Phase 4 regressions cover these boundaries and compare nested maps/constructors against concrete oracles for all five equality modes and seven collection queries.
