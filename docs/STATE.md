@@ -40,3 +40,5 @@ Phases 1–3 verified by [CI run 46922135344](https://github.com/sguzman/typr/ac
 Phase 4 adds 19,440 equality comparisons, 756 collection-query comparisons and 108 typed normalization/idempotence cases across nested maps, identities, compositions, deduplication and sorting. Explicit boundary regressions distinguish mathematical equality from resource-limited/overflowing execution. Informal compositional rewrite audit recorded. No runtime changes; equality unknown reasons remain less detailed than query explanations; no dedicated path expansion budget. Final CI pending.
 
 Next: inspect CI, repair failures if necessary, record M4 verified closure only after passing. Then M5 expressive type calculus. Human action: none.
+
+Phase 4 CI run 46922580885 passed Cargo tests/build and Nix check/build, but rustfmt failed on one tuple in the differential test; exact correction applied. Clippy was skipped and full verification is pending on the repair commit.

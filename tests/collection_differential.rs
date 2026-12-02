@@ -81,7 +81,10 @@ fn contextual_rewrites_agree_with_concrete_relations_and_facts() {
                 for (mode, expected) in [
                     (EqMode::Syntactic, lhs == rhs),
                     (EqMode::Semantic, lv == rv),
-                    (EqMode::Permutation, multiplicities(lv) == multiplicities(rv)),
+                    (
+                        EqMode::Permutation,
+                        multiplicities(lv) == multiplicities(rv),
+                    ),
                     (EqMode::Set, same_support),
                     (EqMode::Canonical, same_support),
                 ] {
