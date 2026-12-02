@@ -3,7 +3,7 @@
 Bootstrap date: 2026-12-01 (local time).
 Original baseline: 42a37743eac7d72ca6a6da4885ca635863082edb.
 Verified bootstrap implementation: 9b86f00a52464887c35b7a7faa91e5b97b234a5c.
-Current campaign: M1, mathematical soundness (not started).
+Current campaign: M1, mathematical soundness (in progress).
 
 ## B0 — verified and complete
 
@@ -17,8 +17,10 @@ Current campaign: M1, mathematical soundness (not started).
 
 Baseline tests pass; this does not prove semantic soundness. The source-derived REPL transcript has not been replayed as an end-to-end session. CI is on Ubuntu; aarch64-linux and the user's local environment were not independently tested. Clippy ran without treating warnings as errors.
 
-## Next action — M1
+## M1 checkpoint
 
-Use Medium for scoped implementation. Start by reproducing the numeric-domain and assumption-consistency counterexamples S1–S5/S7 in docs/SEMANTICS.md. Record a minimal coherent numeric-domain decision before changing runtime behavior, then implement and verify the acceptance criteria in docs/ROADMAP.md. Escalate to High only if a substantive mathematical design issue warrants it. Preserve the signature-first vision and do not begin M2 before M1 is verified.
+Added legacy characterization tests for S1–S5/S7 and recorded a conservative Nat-first design in [NUMERIC-DOMAIN.md](NUMERIC-DOMAIN.md). Tests intentionally characterize existing bugs, not correct behavior. Runtime unchanged. CI has not yet verified these new tests.
 
-Human action: switch to Medium for the next implementation turn. No local testing required for B0.
+Next: inspect CI, fix test formatting/characterization if necessary, then replace S1/S3 assertions with desired regressions and implement domain checks. Keep M2 out of scope until M1 acceptance is verified.
+
+Human action: none. Medium iteration approved.
