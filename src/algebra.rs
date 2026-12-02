@@ -59,3 +59,43 @@ impl TypedPath {
         })
     }
 }
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Definition {
+    Identity(Ty),
+    Compose(Name, Name),
+}
+
+/// Resolve live references with cycle detection on the active recursion path.
+pub fn resolve(env: &crate::env::Env, name: &str) -> Result<TypedPath, String> {
+    fn visit(
+        env: &crate::env::Env,
+        name: &str,
+        active: &mut std::collections::HashSet<String>,
+    ) -> Result<TypedPath, String> {
+        if !active.insert(name.to_string()) {
+            return Err(format!("cyclic function definition involving '{name}'"));
+        }
+        let result = match (env.funcs.get(name), env.definitions.get(name)) {
+            (Some(_), Some(_)) => Err(format!("ambiguous function binding '{name}'")),
+            (Some(spec), None) => {
+                crate::typecheck::validate_spec(spec)?;
+                Ok(TypedPath::primitive(
+                    name.to_string(),
+                    spec.input.clone(),
+                    spec.output.clone(),
+                ))
+            }
+            (None, Some(Definition::Identity(ty))) => Ok(TypedPath::identity(ty.clone())),
+            (None, Some(Definition::Compose(first, second))) => {
+                let lhs = visit(env, first, active)?;
+                let rhs = visit(env, second, active)?;
+                lhs.then(rhs)
+            }
+            (None, None) => Err(format!("unknown function '{name}'")),
+        };
+        active.remove(name);
+        result
+    }
+    visit(env, name, &mut std::collections::HashSet::new())
+}

@@ -5,6 +5,7 @@ use rustyline::DefaultEditor;
 use rustyline::error::ReadlineError;
 use tracing::{debug, info};
 
+use crate::algebra::Definition;
 use crate::ast::{EqMode, Query, Sexp};
 use crate::env::{Env, FuncSpec, seed_builtins};
 use crate::facts::{EvalResult, effective_props, eval_expr, infer_props_from_body};
@@ -22,6 +23,9 @@ fn print_help() {
     println!("  :trace on|off");
     println!("  :show");
     println!("  :fn <name> <InTy> <OutTy>            -- signature-only function declaration");
+    println!("  :compose <name> <first> <second>    -- ordered named composition");
+    println!("  :identity <name> <type>             -- typed identity");
+    println!("  :signature <name>                   -- resolve a function signature");
     println!("  :body <name> <op-sexp>               -- attach reified function body");
     println!(
         "  :prop <name> <prop>                  -- prop: produces_even|produces_odd|monotone|injective"
@@ -216,8 +220,42 @@ pub fn handle_command(env: &mut Env, line: &str) -> Result<bool, String> {
 
     if let Some(rest) = trimmed.strip_prefix(":fn ") {
         let (name, input, output) = parse_fn_signature(rest)?;
-        env.funcs.insert(name.clone(), FuncSpec::new(input, output));
+        env.declare(name.clone(), FuncSpec::new(input, output))?;
         println!("declared function interface '{name}'");
+        return Ok(true);
+    }
+
+    if let Some(rest) = trimmed.strip_prefix(":compose ") {
+        let parts: Vec<_> = rest.split_whitespace().collect();
+        let [name, first, second] = parts.as_slice() else {
+            return Err("usage: :compose <name> <first> <second>".to_string());
+        };
+        env.define(
+            (*name).to_string(),
+            Definition::Compose((*first).to_string(), (*second).to_string()),
+        )?;
+        println!("defined composition '{name}'");
+        return Ok(true);
+    }
+
+    if let Some(rest) = trimmed.strip_prefix(":identity ") {
+        let parsed = parse_sexp(&format!("({rest})"))?;
+        let Sexp::List(parts) = parsed else {
+            return Err("usage: :identity <name> <type>".to_string());
+        };
+        let [Sexp::Atom(name), ty] = parts.as_slice() else {
+            return Err("usage: :identity <name> <type>".to_string());
+        };
+        env.define(name.clone(), Definition::Identity(parse_ty_from_sexp(ty)?))?;
+        println!("defined identity '{name}'");
+        return Ok(true);
+    }
+
+    if let Some(rest) = trimmed.strip_prefix(":signature ") {
+        let name = rest.trim();
+        let path = env.resolve(name)?;
+        let sig = path.signature();
+        println!("{name} : {} -> {}", sig.input, sig.output);
         return Ok(true);
     }
 

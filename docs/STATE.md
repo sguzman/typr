@@ -25,8 +25,10 @@ Limitations: bounded concrete evaluator, conservative assumption checking, no co
 
 ## M2 checkpoint
 
-Documented the algebra and live-binding semantics in [SIGNATURE-ALGEBRA.md](SIGNATURE-ALGEBRA.md). Added the typed path core (src/algebra.rs), with ordered composition, endpoint checking, typed identities and tests of associativity, identity and distinct primitive names. No REPL or environment binding changes yet. CI pending. The path constructor is a low-level representation; actual name resolution and validation against Env are the next phase.
+Typed paths and algebra laws passed CI on eff274f28824c669210c6eb8d6017ae2e858bb30, [run 46904762787](https://github.com/sguzman/typr/actions/runs/46904762787).
 
-Next: inspect CI; implement named-definition resolution, cycle/mismatch rejection and live binding, then integrate maps and property propagation. Keep M3 out of scope.
+Phase 2 implemented: Env stores named identities/compositions separately from primitive specs; live resolver checks active recursion, missing/ambiguous names, primitive validation and intermediate type compatibility. Transactional declarations reject signature changes of referenced primitives and collisions with derived names. REPL :compose, :identity, :signature commands added with tests. New derived names are immutable in this phase; :body/:prop apply to primitives only. CI pending.
+
+Next: inspect CI, then integrate resolved paths into map typing, facts, evaluation and :show. Derived functions are currently inspectable but not usable in maps. Test live component body/assumption updates through composed maps. Full property transfer and end-to-end law tests remain pending.
 
 Human action: none.

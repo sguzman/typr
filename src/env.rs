@@ -2,7 +2,9 @@ use std::collections::{BTreeSet, HashMap};
 
 use tracing::info;
 
+use crate::algebra::{Definition, TypedPath};
 use crate::ast::{FuncProp, Name, Op, Ty};
+use crate::typecheck::validate_spec;
 
 #[derive(Clone, Debug)]
 pub struct FuncSpec {
@@ -27,6 +29,58 @@ impl FuncSpec {
 pub struct Env {
     pub funcs: HashMap<Name, FuncSpec>,
     pub trace: bool,
+    pub definitions: HashMap<Name, Definition>,
+}
+
+impl Env {
+    pub fn resolve(&self, name: &str) -> Result<TypedPath, String> {
+        crate::algebra::resolve(self, name)
+    }
+
+    pub fn validate_bindings(&self) -> Result<(), String> {
+        for name in self.definitions.keys() {
+            self.resolve(name)?;
+        }
+        Ok(())
+    }
+
+    pub fn declare(&mut self, name: Name, spec: FuncSpec) -> Result<(), String> {
+        validate_spec(&spec)?;
+        if self.definitions.contains_key(&name) {
+            return Err(format!("'{name}' is a derived definition"));
+        }
+        if let Some(old) = self.funcs.get(&name) {
+            if (old.input != spec.input || old.output != spec.output)
+                && self.definitions.values().any(|definition| {
+                    matches!(definition, Definition::Compose(a, b) if a == &name || b == &name)
+                })
+            {
+                return Err(format!("cannot change signature of referenced function '{name}'"));
+            }
+        }
+        let old = self.funcs.insert(name.clone(), spec);
+        if let Err(err) = self.validate_bindings() {
+            if let Some(old) = old {
+                self.funcs.insert(name, old);
+            } else {
+                self.funcs.remove(&name);
+            }
+            return Err(err);
+        }
+        Ok(())
+    }
+
+    pub fn define(&mut self, name: Name, definition: Definition) -> Result<(), String> {
+        if self.funcs.contains_key(&name) || self.definitions.contains_key(&name) {
+            return Err(format!("name '{name}' is already defined"));
+        }
+        self.definitions.insert(name.clone(), definition);
+        if let Err(err) = self.validate_bindings() {
+            self.definitions.remove(&name);
+            return Err(err);
+        }
+        Ok(())
+    }
 }
 
 pub fn seed_builtins(env: &mut Env) {
