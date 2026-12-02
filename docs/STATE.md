@@ -3,7 +3,7 @@
 Bootstrap date: 2026-12-01 (local time).
 Original baseline: 42a37743eac7d72ca6a6da4885ca635863082edb.
 Verified bootstrap implementation: 9b86f00a52464887c35b7a7faa91e5b97b234a5c.
-Current campaign: M4, collection reasoning (design checkpoint).
+Current campaign: M4, collection reasoning (in progress).
 
 ## B0 — verified and complete
 
@@ -35,8 +35,8 @@ All phases passed [CI run 46918379040](https://github.com/sguzman/typr/actions/r
 
 ## M4 checkpoint
 
-Collection reasoning specification in [COLLECTION-REASONING.md](COLLECTION-REASONING.md). Source audit identifies current equality modes, canonical normalization and typed validation boundaries. No M4 runtime changes yet.
+Design recorded in COLLECTION-REASONING.md; closure/design commit passed CI 46919138706.
 
-Next: phase 1 baseline differential regressions for equality relations and existing normalization; then typed structural equivalence with live paths and mode-specific laws. Preserve distinction between syntax, sequence, multiset and set equality. No M5 work yet.
+Phase 1: baseline differential suite added for all five equality modes, constructor normalization/idempotence, opaque and oversized collections, and invalid/cross-type expressions. Independent frequency/support oracles are used against small evaluated expressions. Existing unknown results on opaque semantic reflexivity and oversized semantic reflexivity are deliberately characterized as baseline limitations, not desired final behavior. No runtime changes. CI pending.
 
-Human action: none.
+Next: inspect baseline CI; implement typed structural equivalence and live-path normalization, replacing baseline limitation assertions with improved behavior. Then mode-specific laws and final differential audit. Human action: none.
