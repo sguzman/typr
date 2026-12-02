@@ -8,6 +8,8 @@ pub enum Ty {
     Bool,
     List(Box<Ty>),
     Arrow(Box<Ty>, Box<Ty>),
+    Prod(Box<Ty>, Box<Ty>),
+    Sum(Box<Ty>, Box<Ty>),
 }
 
 impl fmt::Display for Ty {
@@ -16,7 +18,9 @@ impl fmt::Display for Ty {
             Ty::Nat => write!(f, "Nat"),
             Ty::Bool => write!(f, "Bool"),
             Ty::List(inner) => write!(f, "(List {inner})"),
-            Ty::Arrow(input, output) => write!(f, "({input} -> {output})"),
+            Ty::Arrow(input, output) => write!(f, "(-> {input} {output})"),
+            Ty::Prod(left, right) => write!(f, "(Prod {left} {right})"),
+            Ty::Sum(left, right) => write!(f, "(Sum {left} {right})"),
         }
     }
 }

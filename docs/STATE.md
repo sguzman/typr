@@ -3,7 +3,7 @@
 Bootstrap date: 2026-12-01 (local time).
 Original baseline: 42a37743eac7d72ca6a6da4885ca635863082edb.
 Verified bootstrap implementation: 9b86f00a52464887c35b7a7faa91e5b97b234a5c.
-Current campaign: M5, expressive type calculus (design checkpoint).
+Current campaign: M5, expressive type calculus (in progress).
 
 ## B0 — verified and complete
 
@@ -39,6 +39,6 @@ All phases passed [CI run 46924189639](https://github.com/sguzman/typr/actions/r
 
 ## M5 checkpoint
 
-Design recorded in [TYPE-CALCULUS.md](TYPE-CALCULUS.md). No runtime changes yet. Next implement ground product and sum types with parser/display round trips, cardinality bounds, compatibility and regression tests. Then evaluate explicit parameterized signature templates and higher-order interfaces with documented limits. No general inference or generic evaluator is implied.
+Phase 1 implemented: ground Prod/Sum types, recursive parsing and parseable display (including Arrow), checked exact finite cardinality and saturating lower bounds, structural compatibility and existing transactional injection checks. Added parser, finite/infinite cardinality, live composition and invalid constraint regressions. No generic value evaluator. CI pending; design checkpoint CI was running at inspection.
 
-Human action: none.
+Next: inspect CI and address failures; implement explicit parameterized signature templates, with separate template variables and ground instantiation, then higher-order interface integration. Human action: none.

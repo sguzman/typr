@@ -141,6 +141,17 @@ pub fn parse_ty_from_sexp(sexp: &Sexp) -> Result<Ty, String> {
                     let inner = parse_ty_from_sexp(&items[1])?;
                     Ok(Ty::List(Box::new(inner)))
                 }
+                "Prod" | "prod" | "Sum" | "sum" => {
+                    if items.len() != 3 {
+                        return Err("Prod and Sum expect exactly two type arguments".to_string());
+                    }
+                    let left = Box::new(parse_ty_from_sexp(&items[1])?);
+                    let right = Box::new(parse_ty_from_sexp(&items[2])?);
+                    match atom_str(&items[0])? {
+                        "Prod" | "prod" => Ok(Ty::Prod(left, right)),
+                        _ => Ok(Ty::Sum(left, right)),
+                    }
+                }
                 "->" => {
                     if items.len() != 3 {
                         return Err("(-> A B) expects exactly two type arguments".to_string());

@@ -23,10 +23,12 @@ pub fn validate_nat_body(spec: &FuncSpec, body: &Op) -> Result<(), String> {
 
 // A finite cardinality is exact when representable; None denotes infinite or
 // too large to represent. The latter cases must not be compared as exact sizes.
-fn finite_cardinality(ty: &Ty) -> Option<u64> {
+pub fn finite_cardinality(ty: &Ty) -> Option<u64> {
     match ty {
         Ty::Bool => Some(2),
         Ty::Nat | Ty::List(_) => None,
+        Ty::Prod(a, b) => finite_cardinality(a)?.checked_mul(finite_cardinality(b)?),
+        Ty::Sum(a, b) => finite_cardinality(a)?.checked_add(finite_cardinality(b)?),
         Ty::Arrow(input, output) => {
             let exponent = u32::try_from(finite_cardinality(input)?).ok()?;
             finite_cardinality(output)?.checked_pow(exponent)
@@ -34,10 +36,12 @@ fn finite_cardinality(ty: &Ty) -> Option<u64> {
     }
 }
 
-fn cardinality_lower_bound(ty: &Ty) -> u64 {
+pub fn cardinality_lower_bound(ty: &Ty) -> u64 {
     match ty {
         Ty::Bool => 2,
         Ty::Nat | Ty::List(_) => u64::MAX,
+        Ty::Prod(a, b) => cardinality_lower_bound(a).saturating_mul(cardinality_lower_bound(b)),
+        Ty::Sum(a, b) => cardinality_lower_bound(a).saturating_add(cardinality_lower_bound(b)),
         Ty::Arrow(input, output) => {
             let base = cardinality_lower_bound(output);
             let exponent = cardinality_lower_bound(input);
