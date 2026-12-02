@@ -13,7 +13,7 @@
         in {
           default = pkgs.rustPlatform.buildRustPackage {
             pname = "typr";
-            version = "0.1.0";
+            version = "0.2.0-rc.1";
             src = pkgs.lib.cleanSource self;
             cargoLock.lockFile = ./Cargo.lock;
             doCheck = true;

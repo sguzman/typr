@@ -70,3 +70,7 @@ Cargo.lock and flake.lock pin dependencies. CI runs Cargo and Nix checks, includ
 - [Agent instructions](AGENTS.md)
 
 The original source is preserved in Git history at commit 42a37743eac7d72ca6a6da4885ca635863082edb.
+
+## Release candidate
+
+[0.2.0-rc.1 release notes and QA checklist](docs/RELEASE-0.2.0-rc.1.md). Candidate status and verification evidence are tracked in [project state](docs/STATE.md).

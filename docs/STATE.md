@@ -15,7 +15,7 @@ Current campaign: M6, interactive research experience (in progress).
 
 ## Limitations
 
-Baseline tests pass; this does not prove semantic soundness. The source-derived REPL transcript has not been replayed as an end-to-end session. CI is on Ubuntu; aarch64-linux and the user's local environment were not independently tested. Clippy ran without treating warnings as errors.
+Baseline tests pass; this does not prove semantic soundness. The original quick-start transcript now passes automated batch replay (M6 phase 3); interactive local QA remains pending. CI is on Ubuntu; aarch64-linux and the user's local environment were not independently tested. Clippy ran without treating warnings as errors.
 
 ## M1 — verified and complete
 
@@ -43,8 +43,8 @@ All phases passed [CI run 46929609758](https://github.com/sguzman/typr/actions/r
 
 ## M6 checkpoint
 
-Phases 1–2 verified by [CI run 46935484033](https://github.com/sguzman/typr/actions/runs/46935484033) on f2a5d5b68f80df6384cdc7f910d02b4f9d0703a4. Script execution, equality diagnostics, typed normalization, complete template display and bounded named path resolution passed.
+Phases 1–3 verified by [CI run 46936060280](https://github.com/sguzman/typr/actions/runs/46936060280) on 64b02dcc2780ceff9dea19c3119e4a73524c7085. All four worked research scripts passed binary-level replay. Earlier failures superseded.
 
-Phase 3 adds four executable worked sessions, binary subprocess replay tests over the actual files, example guide and updated README/language reference. Original quick-start transcript now has an executable fixture; verification pending on phase 3 CI. No runtime changes.
+Phase 4 prepares version 0.2.0-rc.1 in Cargo manifest/lock and Nix package, release notes, and local QA checklist. Dependency pins unchanged. Exact candidate CI pending. A GitHub release/tag is not created by this commit; the candidate is a versioned source commit.
 
-Next: inspect CI, repair if needed, then versioned release candidate and batched local QA. Human action: none until candidate ready.
+Next: verify exact candidate CI, then provide batched local QA instructions pinned to candidate SHA. M6 remains open until human QA feedback is recorded. M7 not started.
