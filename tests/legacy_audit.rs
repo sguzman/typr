@@ -1,6 +1,4 @@
-//! Characterization tests for the original implementation.
-//! Unrepaired cases assert legacy defects; repaired cases assert desired semantics.
-//! Replace each with a positive regression when repairing the relevant issue.
+//! Regression tests for defects identified during the original implementation audit.
 use typr::ast::{FuncProp, Op, Ty};
 use typr::env::{Env, FuncSpec, seed_builtins};
 use typr::facts::{EvalResult, eval_expr};
@@ -150,9 +148,50 @@ fn s5_symbolic_uncertainty_survives_resource_limit() {
 }
 
 #[test]
-fn s7_compound_signature_parser_rejects_valid_types() {
+fn s7_compound_signatures_parse_transactionally() {
     let mut env = env();
-    assert!(handle_command(&mut env, ":fn f (List Nat) (List Nat)").is_err());
+    handle_command(&mut env, ":fn f (List Nat) (-> Nat Bool)").unwrap();
+    assert_eq!(env.funcs["f"].input, Ty::List(Box::new(Ty::Nat)));
+    assert_eq!(
+        env.funcs["f"].output,
+        Ty::Arrow(Box::new(Ty::Nat), Box::new(Ty::Bool))
+    );
+    for invalid in [
+        ":fn f (List Nat) (List)",
+        ":fn f Nat Nat extra",
+        ":fn (f) Nat Nat",
+        ":fn f (List Nat Nat) Bool",
+        ":fn f (List Nat Bool",
+    ] {
+        assert!(handle_command(&mut env, invalid).is_err());
+        assert_eq!(env.funcs["f"].input, Ty::List(Box::new(Ty::Nat)));
+    }
+}
+
+#[test]
+fn s3_nested_opaque_numeric_result_stays_unknown() {
+    let mut env = env();
+    handle_command(&mut env, ":fn flag Nat Bool").unwrap();
+    handle_command(&mut env, ":fn encode Bool Nat").unwrap();
+    let expr = parse_expr_str("(map encode (map flag (range 1 2)))").unwrap();
+    assert_eq!(eval_expr(&env, &expr).unwrap(), EvalResult::Unknown);
+    assert_eq!(
+        query(&env, "(any even (map encode (map flag (range 1 2))))").unwrap(),
+        None
+    );
+    assert_eq!(
+        query(&env, "(is unique (map flag (range 1 2)))").unwrap(),
+        None
+    );
+    assert_eq!(
+        query(&env, "(is unique (unique (map flag (range 1 2))))").unwrap(),
+        Some(true)
+    );
+    assert_eq!(
+        query(&env, "(is unique (map flag (range 2 1)))").unwrap(),
+        Some(true)
+    );
+    assert!(query(&env, "(is sorted (map flag (range 1 2)))").is_err());
 }
 
 #[test]

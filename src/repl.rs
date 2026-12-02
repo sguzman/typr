@@ -5,12 +5,12 @@ use rustyline::DefaultEditor;
 use rustyline::error::ReadlineError;
 use tracing::{debug, info};
 
-use crate::ast::{EqMode, Query};
+use crate::ast::{EqMode, Query, Sexp};
 use crate::env::{Env, FuncSpec, seed_builtins};
 use crate::facts::{EvalResult, effective_props, eval_expr, infer_props_from_body};
 use crate::parser::{
     parse_expr, parse_expr_str, parse_op_str, parse_query_str, parse_sexp, parse_two_sexps,
-    parse_ty,
+    parse_ty_from_sexp,
 };
 use crate::query::{answer_query, equivalent, normalize_expr};
 use crate::typecheck::{type_of_expr, validate_spec};
@@ -125,15 +125,18 @@ fn show_env(env: &Env) {
 }
 
 fn parse_fn_signature(rest: &str) -> Result<(String, crate::ast::Ty, crate::ast::Ty), String> {
-    let parts: Vec<&str> = rest.split_whitespace().collect();
-    if parts.len() != 3 {
+    let parsed = parse_sexp(&format!("({rest})"))?;
+    let Sexp::List(parts) = parsed else {
         return Err("usage: :fn <name> <InTy> <OutTy>".to_string());
-    }
-
-    let name = parts[0].to_string();
-    let input = parse_ty(parts[1])?;
-    let output = parse_ty(parts[2])?;
-    Ok((name, input, output))
+    };
+    let [Sexp::Atom(name), input, output] = parts.as_slice() else {
+        return Err("usage: :fn <name> <InTy> <OutTy>".to_string());
+    };
+    Ok((
+        name.clone(),
+        parse_ty_from_sexp(input)?,
+        parse_ty_from_sexp(output)?,
+    ))
 }
 
 fn parse_eq_args(rest: &str) -> Result<(EqMode, crate::ast::Expr, crate::ast::Expr), String> {

@@ -24,3 +24,7 @@ Equality modes: syntactic AST equality; semantic ordered list equality; permutat
 | S8 | Signature composition of named functions remains absent despite original intent. | Introduce typed composition without needing bodies. |
 
 Architecture: ast defines syntax, parser builds AST, env stores function specifications, typecheck checks expressions, facts infers properties and evaluates, query implements queries/equality/normalization, repl is the command surface. Separate layers before extending expressive power.
+
+## M1 implementation update (CI pending)
+
+The numeric domain decision is recorded in [NUMERIC-DOMAIN.md](NUMERIC-DOMAIN.md). S1–S5 and S7 now have implementation changes and regression tests. Nat is nonnegative, arithmetic bodies are restricted to Nat -> Nat, contradictory/unsupported properties are rejected, and failed REPL spec mutations preserve prior definitions. Empty collection facts are vacuous; range length is computed in i128; evaluation cap is distinct from unknown and checked arithmetic overflow. Compound signatures use structured parsing. Opaque intermediate carriers do not force concrete evaluation when an outer numeric map lacks a body. Uniqueness queries on nonnumeric lists use structural facts only; unsupported numeric operations remain errors. Non-numeric equality falls back to unknown rather than a numeric evaluator. General satisfiability, proof provenance and full rewrite soundness remain outstanding (M3/M4). Earlier audit table preserves the historical defects, not current behavior.

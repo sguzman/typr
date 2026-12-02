@@ -15,12 +15,14 @@ Source-derived, not yet execution-verified. The existing REPL uses S-expressions
 | :normalize (sort (unique (range 1 3))) | Normalize collection syntax |
 | :eval (range 1 3) | Evaluate within the prototype's limits |
 
-Types: Nat, Bool, (List T), (-> A B). The type parser supports compound types, but :fn currently splits on whitespace and cannot accept all of them.
+Types: Nat, Bool, (List T), (-> A B). Compound types are accepted in signatures, for example `:fn f (List Nat) (-> Nat Bool)`.
 
-Expressions: (range a b), (map f expr), (sort expr), (unique expr), (canon expr). Range endpoints are inclusive; reversed ranges are empty. Unique preserves first occurrence; canon sorts and deduplicates.
+Expressions: (range a b), (map f expr), (sort expr), (unique expr), (canon expr). Range endpoints are nonnegative and inclusive; reversed nonnegative ranges are empty. Unique preserves first occurrence; canon sorts and deduplicates.
 
 Arithmetic operators: (id), (add k), (mul k), (pow p), (comp op1 op2), (seq op1 op2 ...). Composition is pipeline order, first left then right. This is composition of operator bodies, not yet first-class composition of declared named functions.
 
 Queries: (any even expr), (all odd expr), (is sorted expr), (is unique expr), (is canonical expr). Results are true, false, or unknown; invalid inputs may error.
 
 Function properties: produces_even, produces_odd, monotone, injective. Builtins: double, add1, square, id. Equivalence modes: syntactic, semantic, permutation, set, canonical. See SEMANTICS.md for limitations.
+
+Arithmetic bodies require Nat -> Nat and nonnegative add/multiply constants. Explicit properties must be consistent with supported types and inferred body facts. Parity, sortedness and canonicality queries require (List Nat); uniqueness supports any list through structural facts. Numeric evaluation returns unknown for opaque bodies and reports a separate range resource limit. Checked arithmetic overflow remains an error. Non-numeric concrete values are not implemented.

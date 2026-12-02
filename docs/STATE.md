@@ -19,10 +19,10 @@ Baseline tests pass; this does not prove semantic soundness. The source-derived 
 
 ## M1 checkpoint
 
-S1/S3 passed CI run 46803773072. S2 commit 90b7c6d3862462413727edc99becb2a0e38c326f passed Cargo tests/build and Nix check/build in [run 46805469201](https://github.com/sguzman/typr/actions/runs/46805469201); rustfmt failed on two conditions and Clippy was skipped. This change applies the exact formatting corrections.
+S1/S3 passed CI run 46803773072. S2/S4/S5 and formatting repairs passed [CI run 46896030100](https://github.com/sguzman/typr/actions/runs/46896030100) on 87914844069fd13357b509a4ce1e2369d340fbdf.
 
-S4/S5 implemented: empty numeric maps evaluate without bodies, empty collections have vacuous facts, inclusive ranges handle i64::MAX, range sizing uses i128, resource cap returns a distinct EvalResult::ResourceLimited(reason), queries return unknown with a debug diagnostic when fallback is capped, direct evaluation reports the limitation, arithmetic overflow remains an error. Added boundary tests. New changes unverified until CI.
+This change implements S7 compound signature parsing, audits nested opaque evaluation (avoid forcing unsupported intermediate types), enables generic structural uniqueness, and makes unsupported concrete nonnumeric equality unknown. Adds regression cases and updates language/semantic documentation. All six M1 correction groups implemented; final CI and review pending.
 
-Next: inspect CI; repair S7 compound signatures, review nested opaque evaluation and collection predicate scope, update semantic docs, then verify M1. General satisfiability and full provenance remain deferred. No M2 work yet.
+Next: inspect CI and audit remaining M1 acceptance items, especially resource-limit propagation vs opaque short-circuiting, finite Bool codomain injectivity for composite types, and direct API reasoning behavior. Fix issues within M1 scope before marking it verified. General satisfiability, full provenance and rewrite soundness are deferred. No M2 work yet.
 
 Human action: none.

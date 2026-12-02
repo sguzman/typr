@@ -265,14 +265,6 @@ pub fn eval_expr(env: &Env, expr: &Expr) -> Result<EvalResult<Vec<i64>>, String>
             }
         }
         Expr::Map(function, inner) => {
-            let inner_values = match eval_expr(env, inner)? {
-                EvalResult::Value(v) => v,
-                EvalResult::Unknown => return Ok(EvalResult::Unknown),
-                EvalResult::ResourceLimited(reason) => {
-                    return Ok(EvalResult::ResourceLimited(reason));
-                }
-            };
-
             let spec = env
                 .funcs
                 .get(function)
@@ -288,6 +280,13 @@ pub fn eval_expr(env: &Env, expr: &Expr) -> Result<EvalResult<Vec<i64>>, String>
                 }
             };
 
+            let inner_values = match eval_expr(env, inner)? {
+                EvalResult::Value(v) => v,
+                EvalResult::Unknown => return Ok(EvalResult::Unknown),
+                EvalResult::ResourceLimited(reason) => {
+                    return Ok(EvalResult::ResourceLimited(reason));
+                }
+            };
             let mut out = Vec::with_capacity(inner_values.len());
             for input in inner_values {
                 out.push(eval_op(body, input)?);

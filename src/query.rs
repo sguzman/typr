@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, HashSet};
 
 use tracing::{debug, trace};
 
-use crate::ast::{CollectionPred, EqMode, Expr, Pred, Query};
+use crate::ast::{CollectionPred, EqMode, Expr, Pred, Query, Ty};
 use crate::env::Env;
 use crate::facts::{EvalResult, Tri, eval_expr, facts_of_expr};
 use crate::typecheck::{require_nat_list, type_of_expr};
@@ -91,7 +91,10 @@ pub fn answer_query(env: &Env, query: &Query) -> Result<Option<bool>, String> {
     };
 
     let ty = type_of_expr(env, expr)?;
-    require_nat_list(&ty)?;
+    let generic_unique = matches!(query, Query::Is(CollectionPred::Unique, _));
+    if !generic_unique {
+        require_nat_list(&ty)?;
+    }
     let facts = facts_of_expr(env, expr)?;
 
     let structural = match query {
@@ -111,6 +114,10 @@ pub fn answer_query(env: &Env, query: &Query) -> Result<Option<bool>, String> {
             "answer_query resolved from structural facts"
         );
         return Ok(structural);
+    }
+
+    if ty != Ty::List(Box::new(Ty::Nat)) {
+        return Ok(None);
     }
 
     let fallback = match eval_expr(env, expr)? {
@@ -201,6 +208,10 @@ pub fn equivalent(env: &Env, mode: EqMode, lhs: &Expr, rhs: &Expr) -> Result<Opt
         if lhs_norm == rhs_norm {
             return Ok(Some(true));
         }
+    }
+
+    if lhs_ty != Ty::List(Box::new(Ty::Nat)) {
+        return Ok(None);
     }
 
     let lhs_values = eval_expr(env, lhs)?;
