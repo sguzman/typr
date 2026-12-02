@@ -5,7 +5,7 @@ use tracing::{debug, trace, warn};
 
 use crate::ast::{Expr, FuncProp, Op};
 use crate::env::{Env, FuncSpec};
-use crate::typecheck::type_of_expr;
+use crate::typecheck::{require_nat_list, type_of_expr};
 
 const MAX_EVAL_RANGE: i64 = 100_000;
 
@@ -243,7 +243,8 @@ fn canonicalize(values: &[i64]) -> Vec<i64> {
 pub fn eval_expr(env: &Env, expr: &Expr) -> Result<EvalResult<Vec<i64>>, String> {
     trace!(?expr, "eval_expr start");
 
-    let _ = type_of_expr(env, expr)?;
+    let ty = type_of_expr(env, expr)?;
+    require_nat_list(&ty)?;
 
     let value = match expr {
         Expr::Range(start, end) => {

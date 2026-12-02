@@ -13,7 +13,7 @@ use crate::parser::{
     parse_ty,
 };
 use crate::query::{answer_query, equivalent, normalize_expr};
-use crate::typecheck::type_of_expr;
+use crate::typecheck::{type_of_expr, validate_nat_body};
 
 fn print_help() {
     println!("Commands:");
@@ -235,6 +235,7 @@ pub fn handle_command(env: &mut Env, line: &str) -> Result<bool, String> {
             .get_mut(name)
             .ok_or_else(|| format!("unknown function '{name}'"))?;
 
+        validate_nat_body(spec, &body)?;
         spec.body = Some(body.clone());
 
         if env.trace {

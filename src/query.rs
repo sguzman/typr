@@ -5,7 +5,7 @@ use tracing::{debug, trace};
 use crate::ast::{CollectionPred, EqMode, Expr, Pred, Query};
 use crate::env::Env;
 use crate::facts::{EvalResult, Tri, eval_expr, facts_of_expr};
-use crate::typecheck::type_of_expr;
+use crate::typecheck::{require_nat_list, type_of_expr};
 
 fn tri_to_option(value: Tri) -> Option<bool> {
     match value {
@@ -90,7 +90,8 @@ pub fn answer_query(env: &Env, query: &Query) -> Result<Option<bool>, String> {
         Query::Any(_, expr) | Query::All(_, expr) | Query::Is(_, expr) => expr,
     };
 
-    let _ = type_of_expr(env, expr)?;
+    let ty = type_of_expr(env, expr)?;
+    require_nat_list(&ty)?;
     let facts = facts_of_expr(env, expr)?;
 
     let structural = match query {

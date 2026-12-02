@@ -19,8 +19,10 @@ Baseline tests pass; this does not prove semantic soundness. The source-derived 
 
 ## M1 checkpoint
 
-Added legacy characterization tests for S1–S5/S7 and recorded a conservative Nat-first design in [NUMERIC-DOMAIN.md](NUMERIC-DOMAIN.md). Tests intentionally characterize existing bugs, not correct behavior. Runtime unchanged. CI has not yet verified these new tests.
+Legacy characterization: all seven tests passed on commit 258b65506068ef7bbc5d810a518870b2cd53a3f7, [CI run 46802842431](https://github.com/sguzman/typr/actions/runs/46802842431). Cargo and Nix build/check passed; rustfmt failed on one line in legacy_audit.rs, so Clippy was skipped.
 
-Next: inspect CI, fix test formatting/characterization if necessary, then replace S1/S3 assertions with desired regressions and implement domain checks. Keep M2 out of scope until M1 acceptance is verified.
+This change fixes the reported formatting discrepancy and implements the initial S1/S3 domain restrictions: nonnegative Nat endpoints and arithmetic constants, Nat -> Nat bodies, checks at typechecking and REPL mutation boundaries, numeric-only concrete evaluation and queries. Opaque nonnumeric signatures still typecheck. Three characterization tests converted to desired regressions. Other legacy cases intentionally remain unchanged. This change is unverified until CI.
 
-Human action: none. Medium iteration approved.
+Next: inspect CI, then S2 assumption validation; follow with S4/S5 and S7. Review numeric queries through nested opaque expressions and the scope of collection predicates before M1 closure. Full provenance is deferred to M3. No M2 work yet.
+
+Human action: none.

@@ -1,5 +1,5 @@
 //! Characterization tests for the original implementation.
-//! These deliberately assert legacy defects, not desired semantics.
+//! Unrepaired cases assert legacy defects; repaired cases assert desired semantics.
 //! Replace each with a positive regression when repairing the relevant issue.
 use typr::ast::{FuncProp, Op, Ty};
 use typr::env::{Env, FuncSpec, seed_builtins};
@@ -20,20 +20,16 @@ fn query(env: &Env, text: &str) -> Result<Option<bool>, String> {
 }
 
 #[test]
-fn s1_signed_values_mislabeled_as_nat() {
+fn s1_negative_ranges_rejected() {
     let env = env();
-    let expr = parse_expr_str("(range -2 2)").unwrap();
+    for source in ["(range -2 2)", "(range 2 -1)"] {
+        let expr = parse_expr_str(source).unwrap();
+        assert!(type_of_expr(&env, &expr).is_err());
+        assert!(eval_expr(&env, &expr).is_err());
+    }
     assert_eq!(
-        type_of_expr(&env, &expr).unwrap(),
-        Ty::List(Box::new(Ty::Nat))
-    );
-    assert_eq!(
-        query(&env, "(is sorted (map square (range -2 2)))").unwrap(),
+        query(&env, "(is sorted (map square (range 0 2)))").unwrap(),
         Some(true)
-    );
-    assert_eq!(
-        eval_expr(&env, &parse_expr_str("(map square (range -2 2))").unwrap()).unwrap(),
-        EvalResult::Value(vec![4, 1, 0, 1, 4])
     );
 }
 
@@ -49,18 +45,20 @@ fn s2_conflicting_assumptions_accepted() {
 }
 
 #[test]
-fn s3_nonnumeric_signature_can_have_arithmetic_body() {
+fn s3_opaque_nonnumeric_signatures_remain_typed() {
     let mut env = env();
     handle_command(&mut env, ":fn flag Nat Bool").unwrap();
-    handle_command(&mut env, ":body flag (mul 2)").unwrap();
+    assert!(handle_command(&mut env, ":body flag (mul 2)").is_err());
+    assert!(env.funcs["flag"].body.is_none());
+    let expr = parse_expr_str("(map flag (range 1 2))").unwrap();
     assert_eq!(
-        query(&env, "(all even (map flag (range 1 2)))").unwrap(),
-        Some(true)
+        type_of_expr(&env, &expr).unwrap(),
+        Ty::List(Box::new(Ty::Bool))
     );
-    assert_eq!(
-        eval_expr(&env, &parse_expr_str("(map flag (range 1 2))").unwrap()).unwrap(),
-        EvalResult::Value(vec![2, 4])
-    );
+    assert!(query(&env, "(all even (map flag (range 1 2)))").is_err());
+    assert!(eval_expr(&env, &expr).is_err());
+    env.funcs.get_mut("flag").unwrap().body = Some(Op::Mul(2));
+    assert!(type_of_expr(&env, &expr).is_err());
 }
 
 #[test]
@@ -79,7 +77,8 @@ fn s4_empty_map_and_max_endpoint() {
 #[test]
 fn s5_symbolic_uncertainty_becomes_resource_error() {
     let mut env = env();
-    env.funcs.insert("opaque".into(), FuncSpec::new(Ty::Nat, Ty::Nat));
+    env.funcs
+        .insert("opaque".into(), FuncSpec::new(Ty::Nat, Ty::Nat));
     assert!(query(&env, "(any even (map opaque (range 1 100001)))").is_err());
 }
 
@@ -90,13 +89,13 @@ fn s7_compound_signature_parser_rejects_valid_types() {
 }
 
 #[test]
-fn s1_negative_arithmetic_body_is_accepted() {
+fn s1_negative_arithmetic_body_is_rejected() {
     let mut env = env();
-    let mut spec = FuncSpec::new(Ty::Nat, Ty::Nat);
-    spec.body = Some(Op::Add(-1));
-    env.funcs.insert("pred".into(), spec);
-    assert_eq!(
-        eval_expr(&env, &parse_expr_str("(map pred (range 0 0))").unwrap()).unwrap(),
-        EvalResult::Value(vec![-1])
-    );
+    handle_command(&mut env, ":fn pred Nat Nat").unwrap();
+    assert!(handle_command(&mut env, ":body pred (add -1)").is_err());
+    assert!(env.funcs["pred"].body.is_none());
+    env.funcs.get_mut("pred").unwrap().body = Some(Op::Add(-1));
+    let expr = parse_expr_str("(map pred (range 0 0))").unwrap();
+    assert!(type_of_expr(&env, &expr).is_err());
+    assert!(eval_expr(&env, &expr).is_err());
 }
