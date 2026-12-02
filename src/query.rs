@@ -21,6 +21,9 @@ fn any_from_facts(pred: &Pred, nonempty: Tri, all_even: Tri, all_odd: Tri) -> Op
         Pred::Odd => (all_odd, all_even),
     };
 
+    if all_neg == Tri::False {
+        return Some(true);
+    }
     match nonempty {
         Tri::False => Some(false),
         Tri::True => {

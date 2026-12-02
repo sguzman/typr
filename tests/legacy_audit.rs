@@ -1,7 +1,7 @@
 //! Regression tests for defects identified during the original implementation audit.
 use typr::ast::{FuncProp, Op, Ty};
 use typr::env::{Env, FuncSpec, seed_builtins};
-use typr::facts::{EvalResult, eval_expr};
+use typr::facts::{EvalResult, Tri, eval_expr, facts_of_expr};
 use typr::parser::{parse_expr_str, parse_query_str};
 use typr::query::answer_query;
 use typr::repl::handle_command;
@@ -204,4 +204,50 @@ fn s1_negative_arithmetic_body_is_rejected() {
     let expr = parse_expr_str("(map pred (range 0 0))").unwrap();
     assert!(type_of_expr(&env, &expr).is_err());
     assert!(eval_expr(&env, &expr).is_err());
+}
+
+#[test]
+fn s2_composite_carrier_cardinality_checks() {
+    let mut env = env();
+    for (name, input, output) in [
+        ("list_flag", "(List Bool)", "Bool"),
+        ("higher_flag", "(-> Bool Bool)", "Bool"),
+        ("nat_higher", "Nat", "(-> Bool Bool)"),
+    ] {
+        handle_command(&mut env, &format!(":fn {name} {input} {output}")).unwrap();
+        assert!(handle_command(&mut env, &format!(":prop {name} injective")).is_err());
+    }
+    handle_command(&mut env, ":fn lift Bool (-> Bool Bool)").unwrap();
+    handle_command(&mut env, ":prop lift injective").unwrap();
+}
+
+#[test]
+fn s3_generic_facts_do_not_claim_numeric_predicates() {
+    let mut env = env();
+    handle_command(&mut env, ":fn flag Nat Bool").unwrap();
+    let expr = parse_expr_str("(map flag (range 2 1))").unwrap();
+    let facts = facts_of_expr(&env, &expr).unwrap();
+    assert_eq!(facts.nonempty, Tri::False);
+    assert_eq!(facts.unique, Tri::True);
+    assert_eq!(facts.all_even, Tri::Unknown);
+    assert_eq!(facts.all_odd, Tri::Unknown);
+    assert_eq!(facts.sorted, Tri::Unknown);
+    assert!(handle_command(&mut env, ":normalize (range -1 2)").is_err());
+}
+
+#[test]
+fn s5_symbolic_parity_and_resource_propagation() {
+    let mut env = env();
+    handle_command(&mut env, ":fn opaque Nat Nat").unwrap();
+    let opaque = parse_expr_str("(map opaque (range 0 100001))").unwrap();
+    assert_eq!(eval_expr(&env, &opaque).unwrap(), EvalResult::Unknown);
+    let concrete = parse_expr_str("(map add1 (range 0 100001))").unwrap();
+    assert!(matches!(
+        eval_expr(&env, &concrete).unwrap(),
+        EvalResult::ResourceLimited(_)
+    ));
+    for parity in ["even", "odd"] {
+        let source = format!("(any {parity} (range 0 100001))");
+        assert_eq!(query(&env, &source).unwrap(), Some(true));
+    }
 }

@@ -3,7 +3,7 @@ use std::fmt;
 
 use tracing::{debug, trace};
 
-use crate::ast::{Expr, FuncProp, Op};
+use crate::ast::{Expr, FuncProp, Op, Ty};
 use crate::env::{Env, FuncSpec};
 use crate::typecheck::{require_nat_list, type_of_expr};
 
@@ -351,9 +351,9 @@ fn range_facts(start: i64, end: i64) -> CollectionFacts {
 pub fn facts_of_expr(env: &Env, expr: &Expr) -> Result<CollectionFacts, String> {
     trace!(?expr, "facts_of_expr start");
 
-    let _ = type_of_expr(env, expr)?;
+    let ty = type_of_expr(env, expr)?;
 
-    let facts = match expr {
+    let mut facts = match expr {
         Expr::Range(start, end) => range_facts(*start, *end),
         Expr::Map(function, inner) => {
             let base = facts_of_expr(env, inner)?;
@@ -430,6 +430,12 @@ pub fn facts_of_expr(env: &Env, expr: &Expr) -> Result<CollectionFacts, String> 
             }
         }
     };
+
+    if ty != Ty::List(Box::new(Ty::Nat)) {
+        facts.all_even = Tri::Unknown;
+        facts.all_odd = Tri::Unknown;
+        facts.sorted = Tri::Unknown;
+    }
 
     debug!(?facts, "facts_of_expr done");
     Ok(facts)

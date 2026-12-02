@@ -19,10 +19,10 @@ Baseline tests pass; this does not prove semantic soundness. The source-derived 
 
 ## M1 checkpoint
 
-S1/S3 passed CI run 46803773072. S2/S4/S5 and formatting repairs passed [CI run 46896030100](https://github.com/sguzman/typr/actions/runs/46896030100) on 87914844069fd13357b509a4ce1e2369d340fbdf.
+All six initial correction groups passed CI on bed2e0138d0bc340b583d5990d45b6d12d62c094, [run 46897070629](https://github.com/sguzman/typr/actions/runs/46897070629).
 
-This change implements S7 compound signature parsing, audits nested opaque evaluation (avoid forcing unsupported intermediate types), enables generic structural uniqueness, and makes unsupported concrete nonnumeric equality unknown. Adds regression cases and updates language/semantic documentation. All six M1 correction groups implemented; final CI and review pending.
+Final audit changes: conservative finite-carrier cardinality validation for injectivity, no numeric facts on nonnumeric collections, symbolic existential parity from the negated complementary universal, typed REPL normalization, explicit regression tests for opaque versus concrete resource limits. These changes are committed but unverified pending CI. General satisfiability, proof provenance, and complete rewrite soundness are deferred to M3/M4. No M2 work yet.
 
-Next: inspect CI and audit remaining M1 acceptance items, especially resource-limit propagation vs opaque short-circuiting, finite Bool codomain injectivity for composite types, and direct API reasoning behavior. Fix issues within M1 scope before marking it verified. General satisfiability, full provenance and rewrite soundness are deferred. No M2 work yet.
+Next: inspect CI for this final audit commit, resolve any failures, record verified M1 closure in roadmap and state, then begin M2 on a subsequent turn.
 
 Human action: none.

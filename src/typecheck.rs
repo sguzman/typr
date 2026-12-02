@@ -21,6 +21,34 @@ pub fn validate_nat_body(spec: &FuncSpec, body: &Op) -> Result<(), String> {
     Ok(())
 }
 
+// A finite cardinality is exact when representable; None denotes infinite or
+// too large to represent. The latter cases must not be compared as exact sizes.
+fn finite_cardinality(ty: &Ty) -> Option<u64> {
+    match ty {
+        Ty::Bool => Some(2),
+        Ty::Nat | Ty::List(_) => None,
+        Ty::Arrow(input, output) => {
+            let exponent = u32::try_from(finite_cardinality(input)?).ok()?;
+            finite_cardinality(output)?.checked_pow(exponent)
+        }
+    }
+}
+
+fn cardinality_lower_bound(ty: &Ty) -> u64 {
+    match ty {
+        Ty::Bool => 2,
+        Ty::Nat | Ty::List(_) => u64::MAX,
+        Ty::Arrow(input, output) => {
+            let base = cardinality_lower_bound(output);
+            let exponent = cardinality_lower_bound(input);
+            match u32::try_from(exponent) {
+                Ok(n) => base.saturating_pow(n),
+                Err(_) => u64::MAX,
+            }
+        }
+    }
+}
+
 pub fn validate_spec(spec: &FuncSpec) -> Result<(), String> {
     let even = spec.props.contains(&FuncProp::ProducesEven);
     let odd = spec.props.contains(&FuncProp::ProducesOdd);
@@ -34,9 +62,14 @@ pub fn validate_spec(spec: &FuncSpec) -> Result<(), String> {
     {
         return Err("monotonicity currently requires Nat -> Nat".to_string());
     }
-    if spec.props.contains(&FuncProp::Injective) && spec.input == Ty::Nat && spec.output == Ty::Bool
-    {
-        return Err("Nat cannot inject into Bool".to_string());
+    if spec.props.contains(&FuncProp::Injective) {
+        if let Some(size) = finite_cardinality(&spec.output) {
+            if cardinality_lower_bound(&spec.input) > size {
+                return Err(
+                    "injectivity impossible: input carrier exceeds output carrier".to_string(),
+                );
+            }
+        }
     }
     if let Some(body) = &spec.body {
         validate_nat_body(spec, body)?;

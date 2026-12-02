@@ -315,6 +315,7 @@ pub fn handle_command(env: &mut Env, line: &str) -> Result<bool, String> {
 
     if let Some(rest) = trimmed.strip_prefix(":normalize ") {
         let expr = parse_expr_str(rest)?;
+        type_of_expr(env, &expr)?;
         let normalized = normalize_expr(&expr);
         println!("{}", normalized);
         return Ok(true);
