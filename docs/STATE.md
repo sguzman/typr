@@ -3,7 +3,7 @@
 Bootstrap date: 2026-12-01 (local time).
 Original baseline: 42a37743eac7d72ca6a6da4885ca635863082edb.
 Verified bootstrap implementation: 9b86f00a52464887c35b7a7faa91e5b97b234a5c.
-Current campaign: M2, signature algebra (not started).
+Current campaign: M2, signature algebra (in progress).
 
 ## B0 — verified and complete
 
@@ -23,8 +23,10 @@ All six correction groups and final audit regressions passed CI on e79b258236b6f
 
 Limitations: bounded concrete evaluator, conservative assumption checking, no complete satisfiability solver or formal soundness proof. Full proof provenance and rewrite verification remain M3/M4. This documentation-only closure records evidence for the implementation commit above.
 
-## Next — M2
+## M2 checkpoint
 
-Design and implement typed named composition and identities without requiring bodies. Preserve pipeline order, reject incompatible signatures, propagate only justified properties, test associativity and identity laws, and retain opaque composition. First document semantics of composition and binding/redefinition before changing the runtime. Keep M3 out of scope until M2 acceptance is verified.
+Documented the algebra and live-binding semantics in [SIGNATURE-ALGEBRA.md](SIGNATURE-ALGEBRA.md). Added the typed path core (src/algebra.rs), with ordered composition, endpoint checking, typed identities and tests of associativity, identity and distinct primitive names. No REPL or environment binding changes yet. CI pending. The path constructor is a low-level representation; actual name resolution and validation against Env are the next phase.
+
+Next: inspect CI; implement named-definition resolution, cycle/mismatch rejection and live binding, then integrate maps and property propagation. Keep M3 out of scope.
 
 Human action: none.
