@@ -8,7 +8,7 @@ use tracing::{debug, info};
 use crate::algebra::Definition;
 use crate::ast::{EqMode, Query, Sexp};
 use crate::env::{Env, FuncSpec, seed_builtins};
-use crate::facts::{EvalResult, effective_props, eval_expr, infer_props_from_body};
+use crate::facts::{EvalResult, effective_props, eval_expr, infer_props_from_body, path_props};
 use crate::parser::{
     parse_expr, parse_expr_str, parse_op_str, parse_query_str, parse_sexp, parse_two_sexps,
     parse_ty_from_sexp,
@@ -64,7 +64,7 @@ fn print_help() {
 fn show_env(env: &Env) {
     println!("trace = {}", env.trace);
     println!("Functions:");
-    if env.funcs.is_empty() {
+    if env.funcs.is_empty() && env.definitions.is_empty() {
         println!("  (none)");
         return;
     }
@@ -125,6 +125,22 @@ fn show_env(env: &Env) {
             "  {name} : {} -> {}  explicit={} inferred={} effective={} body={}",
             spec.input, spec.output, explicit_props, inferred_props, effective_props, body
         );
+    }
+    let mut derived: Vec<_> = env.definitions.keys().collect();
+    derived.sort();
+    for name in derived {
+        match env.resolve(name).and_then(|path| Ok((path, path_props(env, name)?))) {
+            Ok((path, props)) => {
+                let sig = path.signature();
+                println!(
+                    "  {name} : {} -> {} derived={props:?} path={:?}",
+                    sig.input,
+                    sig.output,
+                    path.steps()
+                );
+            }
+            Err(err) => println!("  {name}: invalid definition: {err}"),
+        }
     }
 }
 

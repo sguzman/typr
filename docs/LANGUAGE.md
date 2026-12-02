@@ -26,3 +26,5 @@ Queries: (any even expr), (all odd expr), (is sorted expr), (is unique expr), (i
 Function properties: produces_even, produces_odd, monotone, injective. Builtins: double, add1, square, id. Equivalence modes: syntactic, semantic, permutation, set, canonical. See SEMANTICS.md for limitations.
 
 Arithmetic bodies require Nat -> Nat and nonnegative add/multiply constants. Explicit properties must be consistent with supported types and inferred body facts. Parity, sortedness and canonicality queries require (List Nat); uniqueness supports any list through structural facts. Numeric evaluation returns unknown for opaque bodies and reports a separate range resource limit. Checked arithmetic overflow remains an error. Non-numeric concrete values are not implemented.
+
+Named algebra commands: `:compose h f g` defines g after f; `:identity i (List Nat)` defines a typed identity; `:signature h` resolves endpoints. Derived names work in map expressions. Their properties and available arithmetic bodies are resolved live, not copied at declaration. Generic values remain symbolic. See SIGNATURE-ALGEBRA.md.

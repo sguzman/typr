@@ -265,20 +265,15 @@ pub fn eval_expr(env: &Env, expr: &Expr) -> Result<EvalResult<Vec<i64>>, String>
             }
         }
         Expr::Map(function, inner) => {
-            let spec = env
-                .funcs
-                .get(function)
-                .ok_or_else(|| format!("unknown function '{function}'"))?;
-            let body = match &spec.body {
-                Some(body) => body,
-                None => {
-                    debug!(
-                        function,
-                        "map evaluation is unknown because body is missing"
-                    );
+            let path = env.resolve(function)?;
+            let mut bodies = Vec::new();
+            for name in path.steps() {
+                let Some(body) = &env.funcs[name].body else {
+                    debug!(function, name, "map evaluation is unknown because body is missing");
                     return Ok(EvalResult::Unknown);
-                }
-            };
+                };
+                bodies.push(body);
+            }
 
             let inner_values = match eval_expr(env, inner)? {
                 EvalResult::Value(v) => v,
@@ -289,7 +284,11 @@ pub fn eval_expr(env: &Env, expr: &Expr) -> Result<EvalResult<Vec<i64>>, String>
             };
             let mut out = Vec::with_capacity(inner_values.len());
             for input in inner_values {
-                out.push(eval_op(body, input)?);
+                let mut value = input;
+                for body in &bodies {
+                    value = eval_op(body, value)?;
+                }
+                out.push(value);
             }
             EvalResult::Value(out)
         }
@@ -348,6 +347,99 @@ fn range_facts(start: i64, end: i64) -> CollectionFacts {
     }
 }
 
+/// Transfer facts across one validated primitive in pipeline order.
+fn transfer_map_facts(base: CollectionFacts, spec: &FuncSpec) -> CollectionFacts {
+    let props = effective_props(spec);
+
+    let mut facts = CollectionFacts {
+        nonempty: base.nonempty,
+        all_even: Tri::Unknown,
+        all_odd: Tri::Unknown,
+        sorted: Tri::Unknown,
+        unique: Tri::Unknown,
+    };
+
+    let produces_even = props.contains(&FuncProp::ProducesEven);
+    let produces_odd = props.contains(&FuncProp::ProducesOdd);
+
+    if facts.nonempty == Tri::False {
+        facts.all_even = Tri::True;
+        facts.all_odd = Tri::True;
+        facts.sorted = Tri::True;
+        facts.unique = Tri::True;
+    } else {
+        if produces_even {
+            facts.all_even = Tri::True;
+            facts.all_odd = tri_implies_nonempty_false(facts.nonempty);
+        }
+        if produces_odd {
+            facts.all_odd = Tri::True;
+            facts.all_even = tri_implies_nonempty_false(facts.nonempty);
+        }
+    }
+
+    if props.contains(&FuncProp::Monotone) && base.sorted == Tri::True {
+        facts.sorted = Tri::True;
+    }
+    if props.contains(&FuncProp::Injective) && base.unique == Tri::True {
+        facts.unique = Tri::True;
+    }
+
+    if base.nonempty != Tri::False {
+        if let Some(body) = &spec.body {
+            let mapping = parity_map(body);
+            let (even, odd) = match (mapping.even_out, mapping.odd_out) {
+                (Parity::Even, Parity::Odd) => (base.all_even, base.all_odd),
+                (Parity::Odd, Parity::Even) => (base.all_odd, base.all_even),
+                (Parity::Even, Parity::Even) => {
+                    (Tri::True, tri_implies_nonempty_false(base.nonempty))
+                }
+                (Parity::Odd, Parity::Odd) => {
+                    (tri_implies_nonempty_false(base.nonempty), Tri::True)
+                }
+            };
+            facts.all_even = even;
+            facts.all_odd = odd;
+        }
+    }
+    if spec.output != Ty::Nat {
+        facts.all_even = Tri::Unknown;
+        facts.all_odd = Tri::Unknown;
+        facts.sorted = Tri::Unknown;
+    }
+    facts
+}
+
+/// Guaranteed whole-path properties, not independent assumptions.
+pub fn path_props(env: &Env, name: &str) -> Result<BTreeSet<FuncProp>, String> {
+    let path = env.resolve(name)?;
+    let sig = path.signature();
+    let numeric = sig.input == Ty::Nat;
+    let mut facts = CollectionFacts {
+        nonempty: Tri::True,
+        sorted: if numeric { Tri::True } else { Tri::Unknown },
+        unique: Tri::True,
+        ..CollectionFacts::default()
+    };
+    for name in path.steps() {
+        facts = transfer_map_facts(facts, &env.funcs[name]);
+    }
+    let mut props = BTreeSet::new();
+    if facts.all_even == Tri::True {
+        props.insert(FuncProp::ProducesEven);
+    }
+    if facts.all_odd == Tri::True {
+        props.insert(FuncProp::ProducesOdd);
+    }
+    if numeric && sig.output == Ty::Nat && facts.sorted == Tri::True {
+        props.insert(FuncProp::Monotone);
+    }
+    if facts.unique == Tri::True {
+        props.insert(FuncProp::Injective);
+    }
+    Ok(props)
+}
+
 pub fn facts_of_expr(env: &Env, expr: &Expr) -> Result<CollectionFacts, String> {
     trace!(?expr, "facts_of_expr start");
 
@@ -357,44 +449,10 @@ pub fn facts_of_expr(env: &Env, expr: &Expr) -> Result<CollectionFacts, String> 
         Expr::Range(start, end) => range_facts(*start, *end),
         Expr::Map(function, inner) => {
             let base = facts_of_expr(env, inner)?;
-            let spec = env
-                .funcs
-                .get(function)
-                .ok_or_else(|| format!("unknown function '{function}'"))?;
-            let props = effective_props(spec);
-
-            let mut facts = CollectionFacts {
-                nonempty: base.nonempty,
-                all_even: Tri::Unknown,
-                all_odd: Tri::Unknown,
-                sorted: Tri::Unknown,
-                unique: Tri::Unknown,
-            };
-
-            let produces_even = props.contains(&FuncProp::ProducesEven);
-            let produces_odd = props.contains(&FuncProp::ProducesOdd);
-
-            if facts.nonempty == Tri::False {
-                facts.all_even = Tri::True;
-                facts.all_odd = Tri::True;
-                facts.sorted = Tri::True;
-                facts.unique = Tri::True;
-            } else {
-                if produces_even {
-                    facts.all_even = Tri::True;
-                    facts.all_odd = tri_implies_nonempty_false(facts.nonempty);
-                }
-                if produces_odd {
-                    facts.all_odd = Tri::True;
-                    facts.all_even = tri_implies_nonempty_false(facts.nonempty);
-                }
-            }
-
-            if props.contains(&FuncProp::Monotone) && base.sorted == Tri::True {
-                facts.sorted = Tri::True;
-            }
-            if props.contains(&FuncProp::Injective) && base.unique == Tri::True {
-                facts.unique = Tri::True;
+            let path = env.resolve(function)?;
+            let mut facts = base;
+            for name in path.steps() {
+                facts = transfer_map_facts(facts, &env.funcs[name]);
             }
 
             facts

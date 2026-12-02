@@ -104,12 +104,8 @@ pub fn type_of_expr(env: &Env, expr: &Expr) -> Result<Ty, String> {
         Expr::Map(name, inner) => {
             debug!(function = name, "typing map");
             let inner_ty = type_of_expr(env, inner)?;
-            let func = env
-                .funcs
-                .get(name)
-                .ok_or_else(|| format!("unknown function '{name}'"))?;
-
-            validate_spec(func)?;
+            let path = env.resolve(name)?;
+            let func = path.signature();
 
             match inner_ty {
                 Ty::List(elem_ty) => {

@@ -25,10 +25,10 @@ Limitations: bounded concrete evaluator, conservative assumption checking, no co
 
 ## M2 checkpoint
 
-Typed paths and algebra laws passed CI on eff274f28824c669210c6eb8d6017ae2e858bb30, [run 46904762787](https://github.com/sguzman/typr/actions/runs/46904762787).
+Phases 1 and 2 verified by CI, most recently [run 46906417991](https://github.com/sguzman/typr/actions/runs/46906417991) on 2c71f7d53935cce827356a4a9796ed8ddefc3b7d.
 
-Phase 2 implemented: Env stores named identities/compositions separately from primitive specs; live resolver checks active recursion, missing/ambiguous names, primitive validation and intermediate type compatibility. Transactional declarations reject signature changes of referenced primitives and collisions with derived names. REPL :compose, :identity, :signature commands added with tests. New derived names are immutable in this phase; :body/:prop apply to primitives only. CI pending.
+Phase 3 implemented: map typing resolves named paths; evaluation executes available Nat arithmetic bodies in order or stays unknown; typed identities preserve input facts; structural reasoning transfers parity, order and injectivity across each primitive, including parity-preserving/flipping arithmetic after opaque assumptions. Added path_props and derived :show output, tests for concrete/opaque/heterogeneous pipelines and live updates. CI pending. Generic concrete values remain unsupported.
 
-Next: inspect CI, then integrate resolved paths into map typing, facts, evaluation and :show. Derived functions are currently inspectable but not usable in maps. Test live component body/assumption updates through composed maps. Full property transfer and end-to-end law tests remain pending.
+Next: inspect CI and fix any issues; add end-to-end associativity/identity, dependency mutation and resource-limit regression coverage, audit derived-property soundness, then close M2 after CI. No M3 work yet.
 
 Human action: none.
