@@ -25,9 +25,12 @@ fn live_refinement_explanations_track_definition_changes() {
     let refined = explain_query(&env, &q).unwrap();
     assert_eq!(refined.answer, Some(true));
     assert_eq!(refined.reason, Reason::Structural);
-    assert!(refined.dependencies.iter().any(|d| {
-        d.name == "f" && d.explicit_properties.contains(&FuncProp::ProducesEven)
-    }));
+    assert!(
+        refined
+            .dependencies
+            .iter()
+            .any(|d| { d.name == "f" && d.explicit_properties.contains(&FuncProp::ProducesEven) })
+    );
     assert!(handle_command(&mut env, ":refine f odd").is_err());
     assert_eq!(explain_query(&env, &q).unwrap(), refined);
     handle_command(&mut env, ":body f (mul 2)").unwrap();
@@ -41,10 +44,7 @@ fn live_refinement_explanations_track_definition_changes() {
     );
     assert_eq!(answer_query(&env, &q).unwrap(), implemented.answer);
     handle_command(&mut env, ":fn f Nat Nat").unwrap();
-    assert_eq!(
-        explain_query(&env, &q).unwrap().reason,
-        Reason::MissingBody
-    );
+    assert_eq!(explain_query(&env, &q).unwrap().reason, Reason::MissingBody);
 }
 
 #[test]
@@ -67,13 +67,11 @@ fn parity_algebra_agrees_with_concrete_quantification() {
                     ParitySet::Even => n % 2 == 0,
                     ParitySet::Odd => n % 2 != 0,
                 };
-                for (quantifier, expected) in [
-                    ("all", (a..=b).all(matches)),
-                    ("any", (a..=b).any(matches)),
-                ] {
-                    let q =
-                        parse_query_str(&format!("({quantifier} {source} (range {a} {b}))"))
-                            .unwrap();
+                for (quantifier, expected) in
+                    [("all", (a..=b).all(matches)), ("any", (a..=b).any(matches))]
+                {
+                    let q = parse_query_str(&format!("({quantifier} {source} (range {a} {b}))"))
+                        .unwrap();
                     assert_eq!(answer_query(&env, &q).unwrap(), Some(expected));
                 }
             }

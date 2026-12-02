@@ -36,3 +36,5 @@ Phases 1–3 passed CI on 3a58f63de27d7755cad926a09808f35a35703091, [run 4691062
 Phase 4 adds end-to-end tests of live refinement, composed identity, explanation changes, failed constraint rollback, body attachment and same-signature reset, plus 432 small-range differential checks of parity quantifiers. Audit documents exact parity denotation versus query uncertainty and conservative provenance. No runtime changes. CI pending for this final regression commit.
 
 Next: inspect CI, correct failures if needed, record M3 verified closure only after passing. Then M4 collection reasoning. Human action: none.
+
+Phase 4 CI run 46917057034 passed Cargo tests/build and Nix check/build; rustfmt alone failed. Applied exact three reported formatting corrections; Clippy and full CI still require verification on the repair commit.
