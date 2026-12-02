@@ -277,6 +277,31 @@ pub fn normalize_expr(expr: &Expr) -> Expr {
     }
 }
 
+/// Normalize sequence-preserving laws after validating the original expression.
+pub fn normalize_typed(env: &Env, expr: &Expr) -> Result<Expr, String> {
+    fn expand(env: &Env, expr: &Expr) -> Result<Expr, String> {
+        Ok(match expr {
+            Expr::Range(a, b) => Expr::Range(*a, *b),
+            Expr::Map(name, inner) => {
+                let mut result = expand(env, inner)?;
+                for step in env.resolve(name)?.steps() {
+                    result = Expr::Map(step.clone(), Box::new(result));
+                }
+                result
+            }
+            Expr::Sort(inner) => normalize_sort(expand(env, inner)?),
+            Expr::Unique(inner) => normalize_unique(expand(env, inner)?),
+            Expr::Canon(inner) => normalize_canon(expand(env, inner)?),
+        })
+    }
+    let ty = type_of_expr(env, expr)?;
+    let normalized = expand(env, expr)?;
+    if type_of_expr(env, &normalized)? != ty {
+        return Err("normalization changed expression type".to_string());
+    }
+    Ok(normalized)
+}
+
 pub fn equivalent(env: &Env, mode: EqMode, lhs: &Expr, rhs: &Expr) -> Result<Option<bool>, String> {
     trace!(?mode, ?lhs, ?rhs, "equivalent start");
 
@@ -291,12 +316,16 @@ pub fn equivalent(env: &Env, mode: EqMode, lhs: &Expr, rhs: &Expr) -> Result<Opt
         return Ok(Some(lhs == rhs));
     }
 
-    if mode == EqMode::Canonical {
-        let lhs_norm = normalize_expr(lhs);
-        let rhs_norm = normalize_expr(rhs);
-        if lhs_norm == rhs_norm {
-            return Ok(Some(true));
-        }
+    if lhs == rhs || normalize_typed(env, lhs)? == normalize_typed(env, rhs)? {
+        return Ok(Some(true));
+    }
+
+    let lhs_nonempty = facts_of_expr(env, lhs)?.nonempty;
+    let rhs_nonempty = facts_of_expr(env, rhs)?.nonempty;
+    match (lhs_nonempty, rhs_nonempty) {
+        (Tri::False, Tri::False) => return Ok(Some(true)),
+        (Tri::True, Tri::False) | (Tri::False, Tri::True) => return Ok(Some(false)),
+        _ => {}
     }
 
     if lhs_ty != Ty::List(Box::new(Ty::Nat)) {

@@ -34,3 +34,5 @@ Element predicates accept recursive `(not P)` and `(and P Q)` over Nat, includin
 `:refine f (and even (not odd))` constrains every output of a primitive with Nat output. It normalizes to the existing parity properties, rejects empty or conflicting constraints and incompatible bodies transactionally, and leaves tautological constraints as no-ops. Derived names cannot be annotated directly; live compositions observe refinements of their primitives.
 
 `:explain <query>` reports the answer and logical, structural or concrete reasoning category, or a reason for unknown. Its dependency inventory lists referenced primitives, explicit properties and body availability; it is conservative, not a minimal proof trace. Errors remain distinct from unknown.
+
+Non-syntactic equality modes now first compare validated sequence-preserving normal forms, expanding live composition paths and removing typed identities. Known-empty collections of the same type are equal; empty versus known nonempty is unequal. These deductions do not require bodies or materialization. Distinct primitive names do not by themselves establish inequality.

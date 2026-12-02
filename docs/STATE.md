@@ -35,8 +35,8 @@ All phases passed [CI run 46918379040](https://github.com/sguzman/typr/actions/r
 
 ## M4 checkpoint
 
-Design recorded in COLLECTION-REASONING.md; closure/design commit passed CI 46919138706.
+Phase 1 baseline passed CI [46920186273](https://github.com/sguzman/typr/actions/runs/46920186273) on 96733a0deb649ad3d783384198e760eee7b0c1b9: 32,000 comparisons and 108 nested constructor cases.
 
-Phase 1: baseline differential suite added for all five equality modes, constructor normalization/idempotence, opaque and oversized collections, and invalid/cross-type expressions. Independent frequency/support oracles are used against small evaluated expressions. Existing unknown results on opaque semantic reflexivity and oversized semantic reflexivity are deliberately characterized as baseline limitations, not desired final behavior. No runtime changes. CI pending.
+Phase 2 implemented typed sequence-preserving normalization, live path expansion, identity removal, constructor laws, reflexivity and known-empty/nonempty reasoning across nonsyntactic modes. Original and normalized expressions are type-checked. Updated baseline reflexivity expectation and added opaque heterogeneous path regressions. No mode-specific weak rewrites yet. CI pending.
 
-Next: inspect baseline CI; implement typed structural equivalence and live-path normalization, replacing baseline limitation assertions with improved behavior. Then mode-specific laws and final differential audit. Human action: none.
+Next: verify CI; implement permutation/support-specific normalization with contextual map lifting and counterexamples. Audit bounded evaluation semantics. Human action: none.

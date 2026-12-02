@@ -108,7 +108,7 @@ fn baseline_symbolic_and_type_boundaries() {
     for expr in [&opaque, &large] {
         assert_eq!(
             equivalent(&env, EqMode::Semantic, expr, expr).unwrap(),
-            None
+            Some(true)
         );
         assert_eq!(
             equivalent(&env, EqMode::Canonical, expr, expr).unwrap(),
