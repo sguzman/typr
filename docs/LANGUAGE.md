@@ -1,0 +1,26 @@
+# Prototype language reference
+
+Source-derived, not yet execution-verified. The existing REPL uses S-expressions with line commands. Hash begins a comment.
+
+| Command | Meaning |
+| --- | --- |
+| :help / :show / :q | Help, environment, quit |
+| :trace on\|off | Toggle command tracing |
+| :fn name Nat Nat | Declare a function signature without a body |
+| :prop name produces_even | Attach an explicit assumed property |
+| :body name (mul 2) | Attach an arithmetic operator body |
+| :type (map name (range 1 10)) | Infer the expression type |
+| :query (all even (map name (range 1 10))) | Query a semantic property |
+| :eq semantic (map add1 (range 1 4)) (range 2 5) | Compare collections |
+| :normalize (sort (unique (range 1 3))) | Normalize collection syntax |
+| :eval (range 1 3) | Evaluate within the prototype's limits |
+
+Types: Nat, Bool, (List T), (-> A B). The type parser supports compound types, but :fn currently splits on whitespace and cannot accept all of them.
+
+Expressions: (range a b), (map f expr), (sort expr), (unique expr), (canon expr). Range endpoints are inclusive; reversed ranges are empty. Unique preserves first occurrence; canon sorts and deduplicates.
+
+Arithmetic operators: (id), (add k), (mul k), (pow p), (comp op1 op2), (seq op1 op2 ...). Composition is pipeline order, first left then right. This is composition of operator bodies, not yet first-class composition of declared named functions.
+
+Queries: (any even expr), (all odd expr), (is sorted expr), (is unique expr), (is canonical expr). Results are true, false, or unknown; invalid inputs may error.
+
+Function properties: produces_even, produces_odd, monotone, injective. Builtins: double, add1, square, id. Equivalence modes: syntactic, semantic, permutation, set, canonical. See SEMANTICS.md for limitations.
