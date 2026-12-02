@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, HashSet};
 
 use tracing::{debug, trace};
 
-use crate::ast::{CollectionPred, EqMode, Expr, Pred, Query, Ty};
+use crate::ast::{CollectionPred, EqMode, Expr, ParitySet, Pred, Query, Ty};
 use crate::env::Env;
 use crate::facts::{EvalResult, Tri, eval_expr, facts_of_expr};
 use crate::typecheck::{require_nat_list, type_of_expr};
@@ -16,9 +16,11 @@ fn tri_to_option(value: Tri) -> Option<bool> {
 }
 
 fn any_from_facts(pred: &Pred, nonempty: Tri, all_even: Tri, all_odd: Tri) -> Option<bool> {
-    let (all_pred, all_neg) = match pred {
-        Pred::Even => (all_even, all_odd),
-        Pred::Odd => (all_odd, all_even),
+    let (all_pred, all_neg) = match pred.parity_set() {
+        ParitySet::Empty => return Some(false),
+        ParitySet::Full => return tri_to_option(nonempty),
+        ParitySet::Even => (all_even, all_odd),
+        ParitySet::Odd => (all_odd, all_even),
     };
 
     if all_neg == Tri::False {
@@ -45,10 +47,12 @@ fn any_from_facts(pred: &Pred, nonempty: Tri, all_even: Tri, all_odd: Tri) -> Op
     }
 }
 
-fn all_from_facts(pred: &Pred, all_even: Tri, all_odd: Tri) -> Option<bool> {
-    match pred {
-        Pred::Even => tri_to_option(all_even),
-        Pred::Odd => tri_to_option(all_odd),
+fn all_from_facts(pred: &Pred, nonempty: Tri, all_even: Tri, all_odd: Tri) -> Option<bool> {
+    match pred.parity_set() {
+        ParitySet::Empty => tri_to_option(nonempty).map(|value| !value),
+        ParitySet::Full => Some(true),
+        ParitySet::Even => tri_to_option(all_even),
+        ParitySet::Odd => tri_to_option(all_odd),
     }
 }
 
@@ -70,14 +74,12 @@ fn canonicalize(values: &[i64]) -> Vec<i64> {
 
 fn eval_query_on_values(query: &Query, values: &[i64]) -> bool {
     match query {
-        Query::Any(pred, _) => match pred {
-            Pred::Even => values.iter().any(|value| value.rem_euclid(2) == 0),
-            Pred::Odd => values.iter().any(|value| value.rem_euclid(2) != 0),
-        },
-        Query::All(pred, _) => match pred {
-            Pred::Even => values.iter().all(|value| value.rem_euclid(2) == 0),
-            Pred::Odd => values.iter().all(|value| value.rem_euclid(2) != 0),
-        },
+        Query::Any(pred, _) => values
+            .iter()
+            .any(|value| pred.matches_parity(value.rem_euclid(2) == 0)),
+        Query::All(pred, _) => values
+            .iter()
+            .all(|value| pred.matches_parity(value.rem_euclid(2) == 0)),
         Query::Is(pred, _) => match pred {
             CollectionPred::Sorted => is_sorted(values),
             CollectionPred::Unique => is_unique(values),
@@ -102,7 +104,7 @@ pub fn answer_query(env: &Env, query: &Query) -> Result<Option<bool>, String> {
 
     let structural = match query {
         Query::Any(pred, _) => any_from_facts(pred, facts.nonempty, facts.all_even, facts.all_odd),
-        Query::All(pred, _) => all_from_facts(pred, facts.all_even, facts.all_odd),
+        Query::All(pred, _) => all_from_facts(pred, facts.nonempty, facts.all_even, facts.all_odd),
         Query::Is(pred, _) => match pred {
             CollectionPred::Sorted => tri_to_option(facts.sorted),
             CollectionPred::Unique => tri_to_option(facts.unique),

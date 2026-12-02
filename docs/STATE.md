@@ -3,7 +3,7 @@
 Bootstrap date: 2026-12-01 (local time).
 Original baseline: 42a37743eac7d72ca6a6da4885ca635863082edb.
 Verified bootstrap implementation: 9b86f00a52464887c35b7a7faa91e5b97b234a5c.
-Current campaign: M3, refinement logic (design checkpoint).
+Current campaign: M3, refinement logic (in progress).
 
 ## B0 — verified and complete
 
@@ -31,6 +31,8 @@ Closure audit: parity maps preserve or swap universal facts or yield a constant 
 
 ## M3 checkpoint
 
-Design documented in [REFINEMENT-LOGIC.md](REFINEMENT-LOGIC.md). No M3 runtime changes yet. Next implement predicate AST, parser, type checking, concrete and symbolic evaluation for negation and conjunction, with tests. Then extend consistency checking and structured explanation/provenance. Keep M4 collection rewrite work separate.
+Phase 1 implemented: recursive Pred::Not/And, public parity-set denotation, recursive parsing and exact quantified symbolic rules for empty/full/singleton parity sets; concrete fallback evaluates the same predicates. Type checking precedes simplification. Regression tests cover parser round trips, malformed predicates, correlation, opaque and oversized ranges, vacuity and ill-typed carriers. CI pending.
+
+Next: inspect CI; implement phase 2 transactional universal output refinement annotation using existing primitive parity properties, then structured explanations (phase 3), end-to-end verification (phase 4). No M4 work yet.
 
 Human action: none.

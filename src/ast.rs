@@ -56,6 +56,37 @@ impl fmt::Display for FuncProp {
 pub enum Pred {
     Even,
     Odd,
+    Not(Box<Pred>),
+    And(Box<Pred>, Box<Pred>),
+}
+
+/// Exact denotation of the current parity-only predicate fragment.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ParitySet {
+    Empty,
+    Even,
+    Odd,
+    Full,
+}
+
+impl Pred {
+    pub fn parity_set(&self) -> ParitySet {
+        match (self.matches_parity(true), self.matches_parity(false)) {
+            (false, false) => ParitySet::Empty,
+            (true, false) => ParitySet::Even,
+            (false, true) => ParitySet::Odd,
+            (true, true) => ParitySet::Full,
+        }
+    }
+
+    pub fn matches_parity(&self, even: bool) -> bool {
+        match self {
+            Self::Even => even,
+            Self::Odd => !even,
+            Self::Not(inner) => !inner.matches_parity(even),
+            Self::And(lhs, rhs) => lhs.matches_parity(even) && rhs.matches_parity(even),
+        }
+    }
 }
 
 impl fmt::Display for Pred {
@@ -63,6 +94,8 @@ impl fmt::Display for Pred {
         match self {
             Pred::Even => write!(f, "Even"),
             Pred::Odd => write!(f, "Odd"),
+            Pred::Not(inner) => write!(f, "(not {inner})"),
+            Pred::And(lhs, rhs) => write!(f, "(and {lhs} {rhs})"),
         }
     }
 }

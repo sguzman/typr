@@ -164,11 +164,23 @@ pub fn parse_ty(input: &str) -> Result<Ty, String> {
     }
 }
 
-fn parse_pred(s: &Sexp) -> Result<Pred, String> {
-    match atom_str(s)? {
-        "even" | "Even" => Ok(Pred::Even),
-        "odd" | "Odd" => Ok(Pred::Odd),
-        other => Err(format!("unknown predicate '{other}' (expected even|odd)")),
+pub fn parse_pred(s: &Sexp) -> Result<Pred, String> {
+    match s {
+        Sexp::Atom(atom) => match atom.as_str() {
+            "even" | "Even" => Ok(Pred::Even),
+            "odd" | "Odd" => Ok(Pred::Odd),
+            other => Err(format!("unknown predicate '{other}' (expected even|odd)")),
+        },
+        Sexp::List(items) => match items.as_slice() {
+            [Sexp::Atom(op), inner] if op == "not" => {
+                Ok(Pred::Not(Box::new(parse_pred(inner)?)))
+            }
+            [Sexp::Atom(op), lhs, rhs] if op == "and" => Ok(Pred::And(
+                Box::new(parse_pred(lhs)?),
+                Box::new(parse_pred(rhs)?),
+            )),
+            _ => Err("expected (not P) or (and P Q)".to_string()),
+        },
     }
 }
 
