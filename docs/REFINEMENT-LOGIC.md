@@ -20,3 +20,7 @@ Provide structured query explanations distinguishing symbolic conclusions condit
 4. End-to-end tests, docs, CI, closure audit.
 
 Syntax and limited parity fragment are implementation decisions within the approved M3 roadmap. More expressive predicates, arbitrary refinement types, general satisfiability, and collection rewrite verification are not asserted by this design.
+
+## Implementation audit
+
+The current predicate AST contains total classical predicates on Nat; uncertainty occurs at query inference, not in the element predicate denotation. Exact parity-set simplification is therefore stronger than a naive Kleene evaluation of unknown atomic propositions. Query explanations distinguish resolution category and conservative primitive dependency inventory; they do not certify minimal premises or formal proofs. Same-signature redeclaration resets primitive constraints and bodies, and live compositions observe that reset. Phase 4 regression coverage includes this behavior, transaction rollback, and differential checks against concrete parity quantification over small ranges. General collection rewrite verification remains M4.

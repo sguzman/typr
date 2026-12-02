@@ -31,12 +31,8 @@ Closure audit: parity maps preserve or swap universal facts or yield a constant 
 
 ## M3 checkpoint
 
-Phase 1 commit cb045232fcda06fd02da40b9dcb087a2ffa89dd0 passed Cargo tests/build and Nix check/build in CI run 46909747371; rustfmt failed on two locations, corrected in this change.
+Phases 1–3 passed CI on 3a58f63de27d7755cad926a09808f35a35703091, [run 46910627504](https://github.com/sguzman/typr/actions/runs/46910627504). Phase 2 separately passed run 46910237377.
 
-Phase 2 implemented: Env::refine and :refine accept typed universal output constraints; exact parity normalization translates to existing properties, rejects empty and conflicting refinements and incompatible bodies, validates output type, treats full refinement as no-op. Transactional updates are visible through live compositions. Added regression tests and language documentation. New CI pending.
+Phase 4 adds end-to-end tests of live refinement, composed identity, explanation changes, failed constraint rollback, body attachment and same-signature reset, plus 432 small-range differential checks of parity quantifiers. Audit documents exact parity denotation versus query uncertainty and conservative provenance. No runtime changes. CI pending for this final regression commit.
 
-Next: verify CI, then implement structured explanations distinguishing structural/logical/concrete answers and unknown causes with clearly labeled dependency inventory, preserving answer_query API. No M4 work yet.
-
-Human action: none.
-
-Phase 3 implemented: structured Explanation and Reason, conservative sorted primitive dependency inventory, :explain command, existing answer_query wrapper preserved, tests for logical/structural/concrete and missing-body/carrier/resource unknowns. Phase 2 CI was running at inspection (46910237377); this commit unverified. Next inspect both runs, fix failures, audit provenance and run phase 4 end-to-end regressions before closure.
+Next: inspect CI, correct failures if needed, record M3 verified closure only after passing. Then M4 collection reasoning. Human action: none.
