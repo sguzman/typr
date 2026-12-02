@@ -269,7 +269,10 @@ pub fn eval_expr(env: &Env, expr: &Expr) -> Result<EvalResult<Vec<i64>>, String>
             let mut bodies = Vec::new();
             for name in path.steps() {
                 let Some(body) = &env.funcs[name].body else {
-                    debug!(function, name, "map evaluation is unknown because body is missing");
+                    debug!(
+                        function,
+                        name, "map evaluation is unknown because body is missing"
+                    );
                     return Ok(EvalResult::Unknown);
                 };
                 bodies.push(body);

@@ -129,7 +129,10 @@ fn show_env(env: &Env) {
     let mut derived: Vec<_> = env.definitions.keys().collect();
     derived.sort();
     for name in derived {
-        match env.resolve(name).and_then(|path| Ok((path, path_props(env, name)?))) {
+        match env
+            .resolve(name)
+            .and_then(|path| Ok((path, path_props(env, name)?)))
+        {
             Ok((path, props)) => {
                 let sig = path.signature();
                 println!(

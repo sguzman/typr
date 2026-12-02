@@ -72,7 +72,11 @@ fn heterogeneous_pipeline_and_generic_identity() {
         eval_expr(&env, &identity).unwrap(),
         EvalResult::Value(vec![1, 2, 3])
     );
-    assert!(path_props(&env, "i").unwrap().contains(&FuncProp::Injective));
+    assert!(
+        path_props(&env, "i")
+            .unwrap()
+            .contains(&FuncProp::Injective)
+    );
 }
 
 #[test]

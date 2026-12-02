@@ -32,3 +32,5 @@ Phase 4 adds end-to-end regression coverage for associative paths, left/right id
 Next: inspect CI for both phase 3 and phase 4, fix failures, audit derived properties, record verified closure only when acceptance is satisfied. No M3 work yet.
 
 Human action: none.
+
+CI follow-up: phase 3 run 46906944984 passed Cargo tests/build and Nix check/build; rustfmt failed on three locations, now corrected exactly from logs. Phase 4 run 46907225554 was still running at inspection. Check latest CI before closure; no semantic changes in this formatting repair.
