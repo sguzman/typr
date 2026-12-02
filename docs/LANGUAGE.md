@@ -36,3 +36,5 @@ Element predicates accept recursive `(not P)` and `(and P Q)` over Nat, includin
 `:explain <query>` reports the answer and logical, structural or concrete reasoning category, or a reason for unknown. Its dependency inventory lists referenced primitives, explicit properties and body availability; it is conservative, not a minimal proof trace. Errors remain distinct from unknown.
 
 Non-syntactic equality modes now first compare validated sequence-preserving normal forms, expanding live composition paths and removing typed identities. Known-empty collections of the same type are equal; empty versus known nonempty is unequal. These deductions do not require bodies or materialization. Distinct primitive names do not by themselves establish inequality.
+
+Permutation equality ignores sorting, including beneath pointwise maps. Set and canonical equality ignore sort, unique and canon in support-preserving contexts, including beneath maps. For permutation comparison, unique and canon have the same multiplicities when their inputs have equal supports. These are comparison keys, not ordered-sequence rewrites. No general interchange of map and unique is assumed.

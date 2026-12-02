@@ -302,6 +302,24 @@ pub fn normalize_typed(env: &Env, expr: &Expr) -> Result<Expr, String> {
     Ok(normalized)
 }
 
+/// A relation-specific comparison key, not a sequence rewrite.
+fn relation_key(mode: EqMode, expr: &Expr) -> Expr {
+    match expr {
+        Expr::Range(a, b) => Expr::Range(*a, *b),
+        Expr::Map(name, inner) => Expr::Map(name.clone(), Box::new(relation_key(mode, inner))),
+        Expr::Sort(inner) => relation_key(mode, inner),
+        Expr::Unique(inner) | Expr::Canon(inner) => {
+            if matches!(mode, EqMode::Set | EqMode::Canonical) {
+                relation_key(mode, inner)
+            } else {
+                // Deduplication maps equal supports to equal multiplicities,
+                // but does not preserve the original multiplicities.
+                Expr::Unique(Box::new(relation_key(EqMode::Set, inner)))
+            }
+        }
+    }
+}
+
 pub fn equivalent(env: &Env, mode: EqMode, lhs: &Expr, rhs: &Expr) -> Result<Option<bool>, String> {
     trace!(?mode, ?lhs, ?rhs, "equivalent start");
 
@@ -316,7 +334,14 @@ pub fn equivalent(env: &Env, mode: EqMode, lhs: &Expr, rhs: &Expr) -> Result<Opt
         return Ok(Some(lhs == rhs));
     }
 
-    if lhs == rhs || normalize_typed(env, lhs)? == normalize_typed(env, rhs)? {
+    let lhs_normal = normalize_typed(env, lhs)?;
+    let rhs_normal = normalize_typed(env, rhs)?;
+    if lhs_normal == rhs_normal {
+        return Ok(Some(true));
+    }
+    if matches!(mode, EqMode::Permutation | EqMode::Set | EqMode::Canonical)
+        && relation_key(mode, &lhs_normal) == relation_key(mode, &rhs_normal)
+    {
         return Ok(Some(true));
     }
 

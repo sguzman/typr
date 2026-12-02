@@ -35,8 +35,8 @@ All phases passed [CI run 46918379040](https://github.com/sguzman/typr/actions/r
 
 ## M4 checkpoint
 
-Phase 1 baseline passed CI [46920186273](https://github.com/sguzman/typr/actions/runs/46920186273) on 96733a0deb649ad3d783384198e760eee7b0c1b9: 32,000 comparisons and 108 nested constructor cases.
+Phases 1–2 verified by CI 46921831427 on 4666832701babb292b9961a7314baa307b8330e4. Baseline includes 32,000 equality comparisons and 108 constructor cases.
 
-Phase 2 implemented typed sequence-preserving normalization, live path expansion, identity removal, constructor laws, reflexivity and known-empty/nonempty reasoning across nonsyntactic modes. Original and normalized expressions are type-checked. Updated baseline reflexivity expectation and added opaque heterogeneous path regressions. No mode-specific weak rewrites yet. CI pending.
+Phase 3 implemented relation-specific comparison keys after typed sequence normalization: permutation ignores sort, but preserves deduplication as a support-to-multiset constructor; set/canonical erase support-preserving constructors. Pointwise maps lift the respective relations. Keys are internal comparison representations, not typed executable rewrites. Added opaque heterogeneous mapping, noninjectivity and multiplicity counterexamples. CI pending.
 
-Next: verify CI; implement permutation/support-specific normalization with contextual map lifting and counterexamples. Audit bounded evaluation semantics. Human action: none.
+Next: inspect CI, audit comparison-key soundness and evaluation resource/overflow semantics, add final differential regressions and close M4 after verification. Human action: none.
