@@ -44,3 +44,5 @@ Phases 1–2 verified by CI [46926665742](https://github.com/sguzman/typr/action
 Phase 3 audits existing generic reasoning paths and adds higher-order integration regressions: template instantiation, function-valued intermediate carriers, sum outputs, opaque composition, live injectivity provenance/reset, numeric refinement after higher-order steps, finite carrier rejection and evaluation boundaries. No new runtime constructs are needed for these supported laws. Documented worked pipeline and limits. CI pending.
 
 Next: inspect CI, repair if needed, then independent finite-cardinality differential checks and final end-to-end audit. Human action: none.
+
+Phase 3 CI run 46927254538 passed Cargo tests/build and Nix check/build; rustfmt alone failed at three sites in higher_order.rs. Applied the exact reported corrections; Clippy skipped and full CI verification pending on repair commit. No functional changes.

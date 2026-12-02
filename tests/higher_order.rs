@@ -31,7 +31,11 @@ fn higher_order_pipeline_is_symbolic_and_live() {
         equivalent(&env, EqMode::Semantic, &lhs, &rhs).unwrap(),
         Some(true)
     );
-    assert!(path_props(&env, "h").unwrap().contains(&FuncProp::Injective));
+    assert!(
+        path_props(&env, "h")
+            .unwrap()
+            .contains(&FuncProp::Injective)
+    );
     let query = parse_query_str("(is unique (map h (range 0 100001)))").unwrap();
     let explanation = explain_query(&env, &query).unwrap();
     assert_eq!(explanation.answer, Some(true));
@@ -39,12 +43,15 @@ fn higher_order_pipeline_is_symbolic_and_live() {
     assert_eq!(explanation.dependencies.len(), 2);
     assert!(explanation.dependencies.iter().all(|dep| !dep.has_body));
 
-    handle_command(&mut env, ":fn tag (-> Nat Bool) (Sum Bool (-> Nat Bool))")
-        .unwrap();
+    handle_command(&mut env, ":fn tag (-> Nat Bool) (Sum Bool (-> Nat Bool))").unwrap();
     let explanation = explain_query(&env, &query).unwrap();
     assert_eq!(explanation.answer, None);
     assert_eq!(explanation.reason, Reason::UnsupportedCarrier);
-    assert!(!path_props(&env, "h").unwrap().contains(&FuncProp::Injective));
+    assert!(
+        !path_props(&env, "h")
+            .unwrap()
+            .contains(&FuncProp::Injective)
+    );
 }
 
 #[test]
