@@ -3,7 +3,7 @@
 Bootstrap date: 2026-12-01 (local time).
 Original baseline: 42a37743eac7d72ca6a6da4885ca635863082edb.
 Verified bootstrap implementation: 9b86f00a52464887c35b7a7faa91e5b97b234a5c.
-Current campaign: M4, collection reasoning (in progress).
+Current campaign: M5, expressive type calculus (design checkpoint).
 
 ## B0 — verified and complete
 
@@ -33,12 +33,12 @@ Closure audit: parity maps preserve or swap universal facts or yield a constant 
 
 All phases passed [CI run 46918379040](https://github.com/sguzman/typr/actions/runs/46918379040) on de19cbf99abffc84950b7933552ac92ba26d99ae. Recursive typed parity predicates, exact complement/intersection, vacuity, transactional output refinements, live composition, structured explanations, and 432 differential quantifier cases passed. Earlier formatting failures are superseded. Provenance is a conservative inventory, not a proof certificate; refinement constraints remain parity-only.
 
-## M4 checkpoint
+## M4 — verified and complete
 
-Phases 1–3 verified by [CI run 46922135344](https://github.com/sguzman/typr/actions/runs/46922135344) on 6c5a2fb6ae24d94c2d94d843efcdc0b368f11506. Baseline includes 32,000 equality comparisons and 108 constructor cases.
+All phases passed [CI run 46924189639](https://github.com/sguzman/typr/actions/runs/46924189639) on 9eedfa95e323f5de76a8dfcb706e0bc82da02462. Verified 51,440 equality comparisons, 756 collection-query comparisons, 216 normalization cases, opaque pipeline equivalence, typed identities, constructor laws, contextual multiset/support laws, and resource/overflow boundaries. Previous formatting-only failure superseded. Informal rewrite audit in COLLECTION-REASONING.md; not a formal soundness theorem. Equality diagnostics remain less granular than query provenance; path expansion budget remains outstanding.
 
-Phase 4 adds 19,440 equality comparisons, 756 collection-query comparisons and 108 typed normalization/idempotence cases across nested maps, identities, compositions, deduplication and sorting. Explicit boundary regressions distinguish mathematical equality from resource-limited/overflowing execution. Informal compositional rewrite audit recorded. No runtime changes; equality unknown reasons remain less detailed than query explanations; no dedicated path expansion budget. Final CI pending.
+## M5 checkpoint
 
-Next: inspect CI, repair failures if necessary, record M4 verified closure only after passing. Then M5 expressive type calculus. Human action: none.
+Design recorded in [TYPE-CALCULUS.md](TYPE-CALCULUS.md). No runtime changes yet. Next implement ground product and sum types with parser/display round trips, cardinality bounds, compatibility and regression tests. Then evaluate explicit parameterized signature templates and higher-order interfaces with documented limits. No general inference or generic evaluator is implied.
 
-Phase 4 CI run 46922580885 passed Cargo tests/build and Nix check/build, but rustfmt failed on one tuple in the differential test; exact correction applied. Clippy was skipped and full verification is pending on the repair commit.
+Human action: none.

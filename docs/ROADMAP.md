@@ -8,7 +8,7 @@ Status definitions: pending, in progress, implemented/unverified, verified. A mi
 | M1 (verified) | Semantic foundation | Decide Nat/Int domains; reproduce S1–S5/S7; validate signatures, numeric query domains and assumptions; make overflow, resource limits, false and unknown distinct; regression tests. |
 | M2 (verified) | Signature algebra | Typed identities and named composition, reject mismatches, pipeline associativity and identity tests; compose bodyless functions and propagate justified facts. |
 | M3 (verified) | Refinement logic | Typed predicates, negation and conjunction with documented three-valued semantics; consistency checks and explanation/provenance. |
-| M4 | Collection reasoning | Verify equality relations, canonicalization, rewrites and symbolic query soundness with differential tests over small concrete domains. |
+| M4 (verified) | Collection reasoning | Verify equality relations, canonicalization, rewrites and symbolic query soundness with differential tests over small concrete domains. |
 | M5 | Expressive type calculus | Evaluate products/sums, parameterization and higher-order signatures; introduce only constructs with documented semantics and tests. |
 | M6 | Interactive research experience | Scriptable sessions, diagnostics, worked examples, reproducible releases, REPL human QA. |
 | M7 | Theory and publication | Survey relevant research including polynomial functors; identify actual correspondence and limitations; formalize selected laws where justified; publish evidence-based writeup. |

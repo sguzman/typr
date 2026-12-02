@@ -38,3 +38,7 @@ M1 closure evidence: [CI run 46901817294](https://github.com/sguzman/typr/action
 ## M2/M3 implementation update
 
 S8 addressed by typed live composition and identities (CI 46907434428). M3 adds exact parity predicates, transactional output refinements and conservative explanation provenance (CI 46918379040). S6 remains M4; see COLLECTION-REASONING.md. Neither passing suites nor explanation inventories constitute formal proofs.
+
+## M4 implementation update
+
+S6 addressed by typed sequence normalization and relation-specific comparison keys, with independent differential regressions and documented informal law justification. CI 46924189639 passed. Generic support reasoning is symbolic; concrete evaluation remains Nat-only. No complete extensional equality or formal soundness result is claimed.
