@@ -16,3 +16,7 @@ Status definitions: pending, in progress, implemented/unverified, verified. A mi
 B0 and M1 design boundary: the bootstrap records mathematical ambiguities rather than prematurely choosing new semantics. First iteration after B0 should reproduce the listed counterexamples and propose the minimal coherent numeric model before changing behavior.
 
 No runtime rewrite or category-theoretic claims are authorized by this roadmap alone. Later milestones are proposed scope to refine as the original vision becomes more precise.
+
+## Parked research register
+
+[Categorical and higher type theory research paths](RESEARCH-PATHS.md) records R01–R07 as possible future investigations. All are parked, outside the active milestone sequence, and require explicit owner approval before activation. Existing M7 scope and ordering remain unchanged; its existing literature and correspondence audit does not activate the parked campaigns.
