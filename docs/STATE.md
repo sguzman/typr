@@ -46,3 +46,7 @@ All phases passed [CI run 46929609758](https://github.com/sguzman/typr/actions/r
 Phases 1–3 passed CI 46936060280. Source candidate 0.2.0-rc.1 passed CI 46937153921. Local QA reproduced multiline paste failure; fix 6086abe4d964357e4e3971e93065ca5e7ba9670d passed [CI 46941971908](https://github.com/sguzman/typr/actions/runs/46941971908). User logs confirm local Nix build, regression suite, four worked examples, pasted command ordering, state preservation, correct results and recovery after an invalid command. Subsequent screenshot confirms previous :signature f command recalled after restart. Local acceptance complete for the requested interactive workflow. No separate comprehensive terminal keybinding or platform compatibility audit claimed. Versioned source candidate only; no GitHub tag or release created.
 
 Next: M7 theory and publication, beginning with literature and correspondence audit, followed by selected formal laws and evidence-based writeup. Human action: none.
+
+## Parked research ideas — 2026-12-10
+
+Owner requested documentation only. [RESEARCH-PATHS.md](RESEARCH-PATHS.md) records seven optional categorical and higher type theory investigations (R01–R07), all parked, introduced in commit [bd0a11b](https://github.com/sguzman/typr/commit/bd0a11ba5bcf183834243824bbb112db97467fb2). No implementation, proof verification, new active milestone, dependency, or release is authorized by this register. The next existing milestone remains M7, unchanged; do not activate parked entries on continuation. Human action: none for this documentation task.
